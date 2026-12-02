@@ -390,13 +390,14 @@ CREATE UNIQUE INDEX uq_mart_revenue_specialty_month
 -- above). Documented schedule: nightly after the clinical extract lands (e.g.
 -- 02:00), plus on demand. In production this is called by pg_cron / an external
 -- scheduler; here you run reporting.refresh_marts() or re-run this whole file.
+-- Schema-qualified so the procedure works from any session's search_path.
 CREATE OR REPLACE PROCEDURE refresh_marts()
 LANGUAGE plpgsql AS $$
 BEGIN
-    REFRESH MATERIALIZED VIEW CONCURRENTLY mart_specialty_month;
-    REFRESH MATERIALIZED VIEW CONCURRENTLY mart_dx_proc_combos;
-    REFRESH MATERIALIZED VIEW CONCURRENTLY mart_readmission_by_specialty;
-    REFRESH MATERIALIZED VIEW CONCURRENTLY mart_revenue_specialty_month;
+    REFRESH MATERIALIZED VIEW CONCURRENTLY reporting.mart_specialty_month;
+    REFRESH MATERIALIZED VIEW CONCURRENTLY reporting.mart_dx_proc_combos;
+    REFRESH MATERIALIZED VIEW CONCURRENTLY reporting.mart_readmission_by_specialty;
+    REFRESH MATERIALIZED VIEW CONCURRENTLY reporting.mart_revenue_specialty_month;
 END;
 $$;
 

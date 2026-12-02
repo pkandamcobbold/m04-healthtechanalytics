@@ -62,9 +62,30 @@ Fast enough to pull up mid-meeting: **≤ 2 s per question at default scale (sca
 
 ## Before / after
 
-| Query / stage | Before (as-is) | After (reporting layer) | Change |
+Warm medians at **scaled1x** (default scale). "After" = reading the materialized mart.
+
+| Query | Before (as-is) | After (layer) | Speed-up |
 |---|---|---|---|
-| _filled in Part 2/3_ | | | |
+| Q1 busyness | 2.07 s | **0.43 ms** | ~4,800× |
+| Q2 dx-proc combos | 1.66 s | **0.19 ms** | ~8,600× |
+| Q3 readmissions | **> 120 s (did not finish)** | **0.05 ms** | **∞ (DNF → instant)** |
+| Q4 revenue | 0.56 s | **0.19 ms** | ~2,900× |
+
+Cold runs (after `docker compose restart db`) stay ≈ 1 ms — the marts are tiny, so caching
+barely matters. All four sit **thousands of times inside** the ≤ 2 s budget.
+
+**Where the cost went (honest):** the work didn't disappear — it moved to **load + refresh
+time**, paid once on a schedule instead of on every query. Measured at scaled1x:
+`reporting.refresh_marts()` (all four marts, `CONCURRENTLY`) = **2.83 s**. A full rebuild
+(truncate + reload every fact + rebuild marts) runs in seconds on this data. That scheduled
+refresh — not the query time — is the real cost to quote Dr. Mensah: queries go from minutes to
+sub-millisecond, in exchange for a few seconds of refresh that never blocks an analyst.
+
+**Correctness note:** the layer's answers differ *slightly* from the as-is answers by design,
+because the layer fixes the faults: duplicate patients are merged (F-05), duplicate bills excluded
+(F-02), orphan bills surfaced under an "Unknown" specialty instead of dropped (F-03), and specialty
+is derived from the provider rather than the hand-copied field (F-01). These are corrections, not
+regressions — each is traceable to a finding.
 
 ## Caveats
 - **Cold run isn't fully cold:** `docker compose restart db` clears Postgres's
@@ -74,3 +95,10 @@ Fast enough to pull up mid-meeting: **≤ 2 s per question at default scale (sca
 - **Run-to-run variance** of ~±15% from laptop background activity; hence the median of 3.
 - **Q1 groups by `encounters.specialty_id`** (a denormalised copy with known integrity
   issues — profiling check 90); the as-is baseline uses it because it's what an analyst has.
+- **Q3 readmission rates are high (~22–26%) and uniform across specialties.** This is a
+  *definition* artefact, not a fault: the rate counts **any** later encounter within 30 days
+  (planned follow-ups and outpatient visits included), which inflates it and flattens the
+  differences between specialties. A clinical definition (excluding planned follow-ups,
+  requiring an inpatient readmission) would be lower and more differentiated. This is the Q3
+  "definition holes" caveat to put in front of Dr. Mensah — the number is correct *as defined*,
+  but the definition is broad. (The synthetic data also makes the signal close to uniform.)
