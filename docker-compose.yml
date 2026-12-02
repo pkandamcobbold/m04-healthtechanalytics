@@ -9,6 +9,11 @@ services:
     container_name: healthtech
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    # PostgreSQL's parallel workers share a scratch area at /dev/shm. Docker's
+    # default is only 64 MB, which overflows on parallel hash joins / REFRESH
+    # ("could not resize shared memory segment ... No space left on device").
+    # 1 GB is plenty for this lab's facts and marts.
+    shm_size: 1gb
     ports:
       - "5432:5432"
     volumes:
