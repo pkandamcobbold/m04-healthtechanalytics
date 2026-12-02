@@ -1,0 +1,23 @@
+# Secrets — never commit the local DB password
+.env
+
+# Local Postgres data volume (if bind-mounted)
+pgdata/
+
+# Large provided extract + anything scale_up.py generates.
+# (The grader has their own copy; keep the repo light. Delete these lines
+#  if your submission is required to include the data.)
+source/data/*.csv
+source/data_scaled/
+source/scaled*/
+scaled/
+*.scaled.csv
+
+# Python env + notebook checkpoints
+.venv/
+.ipynb_checkpoints/
+__pycache__/
+
+# OS cruft
+.DS_Store
+Thumbs.db

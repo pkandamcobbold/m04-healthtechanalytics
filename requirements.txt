@@ -1,0 +1,11 @@
+# Python env for the profiling notebook (Phase 1).
+# One-time setup from the repo root (PowerShell):
+#   python -m venv .venv
+#   .\.venv\Scripts\Activate.ps1
+#   pip install -r requirements.txt
+# Then open 01_diagnosis/profiling/profiling.ipynb in VS Code or Jupyter.
+pandas
+SQLAlchemy
+psycopg2-binary
+jupyterlab
+ipykernel
