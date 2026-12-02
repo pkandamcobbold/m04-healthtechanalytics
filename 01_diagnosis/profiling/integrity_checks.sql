@@ -14,6 +14,13 @@
 
 SET search_path TO clinical, public;
 
+-- This dashboard fires ~40 checks in one statement. Several want an 8 MB parallel
+-- shared-memory segment, which overflows Docker's default 64 MB /dev/shm
+-- ("could not resize shared memory segment ... No space left on device").
+-- Counting faults is not timing-sensitive, so we disable parallelism here.
+-- (The durable fix for heavy PARALLEL queries is shm_size in docker-compose.yml.)
+SET max_parallel_workers_per_gather = 0;
+
 SELECT ord, dimension, check_name, severity, n FROM (
 
   -- 1. VOLUME (context: row counts per table) -------------------------------
