@@ -19,6 +19,10 @@ default scale and 3× it — against a committed budget of 2 s and 5 s.
 | 4 | **Client memo** — one page for Dr. Mensah | [`04_writeup/client_memo.md`](04_writeup/client_memo.md) | — |
 | 5 | **Improvement** — beyond the brief, built | [`05_improvement/improvement.md`](05_improvement/improvement.md) — a data-freshness monitor | [`05_improvement/refresh_monitor.sql`](05_improvement/refresh_monitor.sql) |
 
+**For a walk-through of each problem and its fix** — what was wrong, what it cost, what changed,
+and the numbers either side — see [`docs/performance-reports/`](docs/performance-reports/). One
+short record per fix, written for reading aloud.
+
 Raw proof for every number — query output, plans, timings — is in [`evidence/`](evidence/).
 Each numbered folder has its own `README.md` saying what is in it and in what order to read it.
 
@@ -51,8 +55,8 @@ refresh gets longer: 2.83 s → 5.00 s.
 .
 ├── README.md                     you are here — the index
 ├── templates.md                  house formats the deliverables follow
-├── docker-compose.yml            local PostgreSQL 16
-├── .env.example                  copy to .env, set the DB password
+├── docker-compose.yml            local PostgreSQL 16 (rebuilt — see note below)
+├── .env.example                  copy to .env, set the DB password (rebuilt)
 ├── requirements.txt              Python deps for scale_up.py + the profiling notebook
 │
 ├── source/                       the clinical extract, AS GIVEN — never edited
@@ -79,8 +83,27 @@ refresh gets longer: 2.83 s → 5.00 s.
 ├── 03_decisions/                 Part 3 — ADRs + the NoSQL memo
 ├── 04_writeup/                   Part 4 — findings, client memo, measurements
 ├── 05_improvement/               Part 5 — the data-freshness monitor
+├── docs/performance-reports/     fix records: before -> what changed -> after
 └── evidence/                     raw proof: as_is/, profiling/, reporting_layer/, improvement/
 ```
+
+---
+
+## What the bundle did not ship
+
+The brief describes a bundle containing `docker-compose.yml`, `.env.example`, `README.md` and
+`scale_up.py`. **The extract I received contained only `source/` — the schema, the load script and
+the CSVs.** The rest is my own work, which matters when reading the timings:
+
+| Expected from the bundle | What I did |
+|---|---|
+| `docker-compose.yml`, `.env.example`, `README.md` | Rebuilt from the brief's description: PostgreSQL 16, default settings, password from `.env`, repo mounted at `/work`. |
+| `scale_up.py` | **Built from scratch** ([`tools/scale_up.py`](tools/scale_up.py)), confirmed with the instructor as my responsibility. It takes a `--factor`, reads `source/data/*.csv`, and writes scaled CSVs with the same structure and the same *kinds* of planted problems, deterministically from a fixed seed. |
+
+Every timing in this repo is measured on data produced by **my** scaler, not a supplied one. The
+`scaled1x` database holds 554,752 encounters, which matches the brief's "about half a million
+encounters over two years" — so default scale really is production scale. This is recorded again in
+the measurement report's caveats.
 
 ---
 

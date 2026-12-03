@@ -8,5 +8,9 @@ Proof that the data-freshness monitor (`05_improvement/refresh_monitor.sql`) wor
      not fresh: mart_revenue_specialty_month (STALE)`, with the per-mart `v_data_health` detail
   3. a re-run refresh → back to `OK`
 
+Reading the capture: the `UPDATE 2` line is step 2's deliberate backdating of one mart's log
+entries by two days — the simulated missed overnight run. Nothing else in the file is edited; it is
+raw `psql` output.
+
 This is the whole value proposition: the monitor flags a stale report **before** an analyst
 presents a wrong number. Reproduce with the command in `05_improvement/` (see the lab README).

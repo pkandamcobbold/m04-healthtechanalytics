@@ -19,7 +19,10 @@ The real problems cluster around **three of the four leadership questions**:
   readmission penalty depends on, so small counts carry big risk here.
 
 Each problem below is measured as a **number**, and ranked by **risk** (how much it hurts a leadership
-number × how big it is × how sure we are it's real). Every check can be re-run from
+number × how big it is × how sure we are it's real). **Severity** on each heading is that judgement
+in one word: **High** = it changes a number leadership acts on today; **Medium** = it distorts a
+number or blocks a question, but the size is bounded; **Low** = real, measured, and not worth
+fixing before the others. Every check can be re-run from
 `01_diagnosis/profiling/integrity_checks.sql`; raw output is in `evidence/profiling/`.
 
 ## Reconciliation (row counts)
@@ -40,7 +43,7 @@ is faithful.
 > Counts are from the **sample** (the data as given). "×4" is the same check on scaled1x — proof the
 > problem is real and scales, not a fluke.
 
-### F-01 — The visit's specialty disagrees with the provider's specialty
+### F-01: The visit's specialty disagrees with the provider's specialty — Severity: High
 
 - **What's wrong:** Each visit carries a hand-copied specialty. It disagrees with the provider's own
   specialty on **1,397 visits**.
@@ -53,7 +56,7 @@ is faithful.
 - **Still unsure:** if the provider's recorded specialty is itself wrong for some visits, we trade
   one error for another (see ADR-002).
 
-### F-02 — Duplicate bills overstate revenue
+### F-02: Duplicate bills overstate revenue — Severity: High
 
 - **What's wrong:** **420 bills are exact duplicates** — same visit, same amount, same payer, and the
   **same timestamp**. A duplicate down to the second is a double-entry, not a real second bill.
@@ -64,7 +67,7 @@ is faithful.
 - **Still unsure:** very unlikely, but if two identical bills were genuinely issued in the same
   second, we'd slightly undercount.
 
-### F-03 — Orphan bills vanish from reports, understating revenue
+### F-03: Orphan bills vanish from reports, understating revenue — Severity: High
 
 - **What's wrong:** **311 bills point to a visit that doesn't exist.** Any report that links bills to
   visits (like Q4) silently drops them.
@@ -81,7 +84,7 @@ is faithful.
 > **Net effect of F-02 and F-03:** +$872,820.60 − $636,177.56 = **+$236,643 overstated overall** —
 > but they land on different specialties and months, so they must both be fixed, not cancelled.
 
-### F-04 — Visits discharged before they were admitted
+### F-04: Visits discharged before they were admitted — Severity: Medium
 
 - **What's wrong:** **180 visits** have a discharge date *earlier* than the admission date.
 - **How I found it:** Check #80.
@@ -91,7 +94,7 @@ is faithful.
 - **Fix:** Flag and exclude them from the readmission count, and say how many we excluded.
 - **Still unsure:** if the two dates are simply swapped, excluding them loses real visits.
 
-### F-05 — The same patient saved under more than one ID
+### F-05: The same patient saved under more than one ID — Severity: Medium
 
 - **What's wrong:** **240 groups of patients** share the same name and birth date — 481 records, i.e.
   **241 extra IDs.** 196 groups also share the same sex (likely the same person twice); 25 differ
@@ -105,7 +108,7 @@ is faithful.
 - **Still unsure:** name+birthdate+sex will miss some real duplicates and wrongly merge some real
   people; the 25 differing-sex groups are the clearest "do not merge."
 
-### F-06 — Negative charges that aren't clean refunds
+### F-06: Negative charges that aren't clean refunds — Severity: Medium
 
 - **What's wrong:** **141 bills have a negative charge.** Normally that's a credit — but none of them
   have a matching negative payment, and 125 have a *positive* payment. A credit that received money
@@ -117,7 +120,7 @@ is faithful.
 - **Still unsure:** if they *are* real adjustments, excluding them under-reports true net revenue —
   only the billing team can say.
 
-### F-07 — Visits pointing to patients or providers that don't exist
+### F-07: Visits pointing to patients or providers that don't exist — Severity: Medium
 
 - **What's wrong:** **95 visits** point to a missing patient and **240** to a missing provider.
 - **How I found it:** Checks #70 and #71.
@@ -126,7 +129,7 @@ is faithful.
 - **Fix:** Keep them under "Unknown patient / Unknown provider" so totals stay complete.
 - **Still unsure:** we keep the totals honest but can't recover who the real person was.
 
-### F-08 — Payments larger than the charge
+### F-08: Payments larger than the charge — Severity: Low
 
 - **What's wrong:** **577 bills** were paid more than they were charged.
 - **How I found it:** Check #81.
@@ -136,7 +139,7 @@ is faithful.
 - **Still unsure:** without payer-level detail we can't always tell an error from a real multi-payer
   payment.
 
-### F-09 — More than one "primary" diagnosis on a visit
+### F-09: More than one "primary" diagnosis on a visit — Severity: Low
 
 - **What's wrong:** **1,515 visits** have more than one diagnosis marked primary, though there should
   be exactly one.
@@ -147,7 +150,7 @@ is faithful.
 - **Fix:** Note it; add a single-primary rule if a future report needs it.
 - **Still unsure:** low risk for this lab.
 
-### F-10 — Impossible birth dates
+### F-10: Impossible birth dates — Severity: Low
 
 - **What's wrong:** **24 patients born in the future** and **70 born before 1900** (age over 125).
 - **How I found it:** Checks #63 and #64.
