@@ -25,3 +25,6 @@ PLAN.md
 # OS cruft
 .DS_Store
 Thumbs.db
+
+# Local editor/session config
+.claude/

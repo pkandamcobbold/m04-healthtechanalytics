@@ -1,0 +1,260 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2044" height="1898" viewBox="0 0 2044 1898">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g transform="translate(12,0)">
+<polyline points="580,233 620,233 620,193 1300,193" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,233 L580,227 M591,233 L580,233 M591,233 L580,239" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="233" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="187" x2="1294" y2="199" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="187" x2="1289" y2="199" stroke="#333" stroke-width="1.6"/>
+<polyline points="580,259 704,259 704,541 1300,541" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,259 L580,253 M591,259 L580,259 M591,259 L580,265" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="259" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="535" x2="1294" y2="547" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="535" x2="1289" y2="547" stroke="#333" stroke-width="1.6"/>
+<text x="710" y="254" font-size="10" fill="#444" text-anchor="start" font-family="Helvetica,Arial,sans-serif">version at admission</text>
+<polyline points="580,285 788,285 788,875 1300,875" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,285 L580,279 M591,285 L580,285 M591,285 L580,291" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="285" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="869" x2="1294" y2="881" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="869" x2="1289" y2="881" stroke="#333" stroke-width="1.6"/>
+<text x="794" y="280" font-size="10" fill="#444" text-anchor="start" font-family="Helvetica,Arial,sans-serif">derived (ADR-002)</text>
+<polyline points="580,311 872,311 872,1053 1300,1053" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,311 L580,305 M591,311 L580,311 M591,311 L580,317" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="311" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="1047" x2="1294" y2="1059" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="1047" x2="1289" y2="1059" stroke="#333" stroke-width="1.6"/>
+<polyline points="580,337 914,337 914,1283 1300,1283" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,337 L580,331 M591,337 L580,337 M591,337 L580,343" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="337" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="1277" x2="1294" y2="1289" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="1277" x2="1289" y2="1289" stroke="#333" stroke-width="1.6"/>
+<text x="920" y="332" font-size="10" fill="#444" text-anchor="start" font-family="Helvetica,Arial,sans-serif">admission</text>
+<polyline points="580,363 956,363 956,1283 1300,1283" fill="none" stroke="#6E6E6E" stroke-width="1.3" stroke-dasharray="6 4"/>
+<path d="M591,363 L580,357 M591,363 L580,363 M591,363 L580,369" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="363" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1295" y1="1277" x2="1295" y2="1289" stroke="#333" stroke-width="1.6"/><circle cx="1288" cy="1283" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="962" y="358" font-size="10" fill="#444" text-anchor="start" font-family="Helvetica,Arial,sans-serif">discharge</text>
+<polyline points="580,685 662,685 662,193 1300,193" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,685 L580,679 M591,685 L580,685 M591,685 L580,691" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="685" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="187" x2="1294" y2="199" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="187" x2="1289" y2="199" stroke="#333" stroke-width="1.6"/>
+<polyline points="580,711 830,711 830,875 1300,875" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,711 L580,705 M591,711 L580,711 M591,711 L580,717" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="711" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="869" x2="1294" y2="881" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="869" x2="1289" y2="881" stroke="#333" stroke-width="1.6"/>
+<polyline points="580,737 998,737 998,1283 1300,1283" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,737 L580,731 M591,737 L580,737 M591,737 L580,743" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="737" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="1277" x2="1294" y2="1289" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="1277" x2="1289" y2="1289" stroke="#333" stroke-width="1.6"/>
+<text x="1004" y="732" font-size="10" fill="#444" text-anchor="start" font-family="Helvetica,Arial,sans-serif">billed</text>
+<polyline points="580,1033 1124,1033 1124,1539 1300,1539" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,1033 L580,1027 M591,1033 L580,1033 M591,1033 L580,1039" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="1033" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="1533" x2="1294" y2="1545" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="1533" x2="1289" y2="1545" stroke="#333" stroke-width="1.6"/>
+<polyline points="580,1059 1040,1059 1040,1283 1300,1283" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,1059 L580,1053 M591,1059 L580,1059 M591,1059 L580,1065" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="1059" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="1277" x2="1294" y2="1289" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="1277" x2="1289" y2="1289" stroke="#333" stroke-width="1.6"/>
+<text x="1046" y="1054" font-size="10" fill="#444" text-anchor="start" font-family="Helvetica,Arial,sans-serif">diagnosed</text>
+<polyline points="580,1277 1208,1277 1208,1717 1300,1717" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,1277 L580,1271 M591,1277 L580,1277 M591,1277 L580,1283" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="1277" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="1711" x2="1294" y2="1723" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="1711" x2="1289" y2="1723" stroke="#333" stroke-width="1.6"/>
+<polyline points="580,1303 746,1303 746,541 1300,541" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,1303 L580,1297 M591,1303 L580,1303 M591,1303 L580,1309" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="1303" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="535" x2="1294" y2="547" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="535" x2="1289" y2="547" stroke="#333" stroke-width="1.6"/>
+<polyline points="580,1329 1082,1329 1082,1283 1300,1283" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,1329 L580,1323 M591,1329 L580,1329 M591,1329 L580,1335" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="1329" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="1277" x2="1294" y2="1289" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="1277" x2="1289" y2="1289" stroke="#333" stroke-width="1.6"/>
+<text x="1088" y="1324" font-size="10" fill="#444" text-anchor="start" font-family="Helvetica,Arial,sans-serif">performed</text>
+<polyline points="580,1521 1166,1521 1166,1539 1300,1539" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,1521 L580,1515 M591,1521 L580,1521 M591,1521 L580,1527" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="1521" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="1533" x2="1294" y2="1545" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="1533" x2="1289" y2="1545" stroke="#333" stroke-width="1.6"/>
+<polyline points="580,1547 1250,1547 1250,1717 1300,1717" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M591,1547 L580,1541 M591,1547 L580,1547 M591,1547 L580,1553" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="596" cy="1547" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1294" y1="1711" x2="1294" y2="1723" stroke="#333" stroke-width="1.6"/><line x1="1289" y1="1711" x2="1289" y2="1723" stroke="#333" stroke-width="1.6"/>
+<polyline points="260,659 206,659 206,207 260,207" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M249,659 L260,653 M249,659 L260,659 M249,659 L260,665" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="244" cy="659" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="254" y1="201" x2="254" y2="213" stroke="#333" stroke-width="1.6"/><line x1="249" y1="201" x2="249" y2="213" stroke="#333" stroke-width="1.6"/>
+<text x="200" y="654" font-size="10" fill="#444" text-anchor="end" font-family="Helvetica,Arial,sans-serif">unknown member if orphan (F-03)</text>
+<polyline points="260,1007 164,1007 164,207 260,207" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M249,1007 L260,1001 M249,1007 L260,1007 M249,1007 L260,1013" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="244" cy="1007" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="254" y1="201" x2="254" y2="213" stroke="#333" stroke-width="1.6"/><line x1="249" y1="201" x2="249" y2="213" stroke="#333" stroke-width="1.6"/>
+<polyline points="260,1251 122,1251 122,207 260,207" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M249,1251 L260,1245 M249,1251 L260,1251 M249,1251 L260,1257" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="244" cy="1251" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="254" y1="201" x2="254" y2="213" stroke="#333" stroke-width="1.6"/><line x1="249" y1="201" x2="249" y2="213" stroke="#333" stroke-width="1.6"/>
+<polyline points="260,1495 80,1495 80,207 260,207" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M249,1495 L260,1489 M249,1495 L260,1495 M249,1495 L260,1501" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="244" cy="1495" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="254" y1="201" x2="254" y2="213" stroke="#333" stroke-width="1.6"/><line x1="249" y1="201" x2="249" y2="213" stroke="#333" stroke-width="1.6"/>
+<polyline points="1620,645 1690,645 1690,875 1620,875" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M1631,645 L1620,639 M1631,645 L1620,645 M1631,645 L1620,651" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="1636" cy="645" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1626" y1="869" x2="1626" y2="881" stroke="#333" stroke-width="1.6"/><line x1="1631" y1="869" x2="1631" y2="881" stroke="#333" stroke-width="1.6"/>
+<polyline points="1620,671 1732,671 1732,1053 1620,1053" fill="none" stroke="#6E6E6E" stroke-width="1.3"/>
+<path d="M1631,671 L1620,665 M1631,671 L1620,671 M1631,671 L1620,677" fill="none" stroke="#333" stroke-width="1.3"/><circle cx="1636" cy="671" r="4.2" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<line x1="1626" y1="1047" x2="1626" y2="1059" stroke="#333" stroke-width="1.6"/><line x1="1631" y1="1047" x2="1631" y2="1059" stroke="#333" stroke-width="1.6"/>
+<rect x="260" y="150" width="320" height="356" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="2.2"/>
+<line x1="260" y1="194" x2="580" y2="194" stroke="#6c8ebf" stroke-width="1.2"/>
+<line x1="304" y1="194" x2="304" y2="506" stroke="#6c8ebf" stroke-width="0.7" opacity="0.55"/>
+<text x="420.0" y="169" font-size="13" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">fact_encounter</text>
+<text x="420.0" y="185" font-size="10" fill="#555" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">grain: one encounter (ADR-001)</text>
+<text x="268" y="211" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">PK</text>
+<text x="310" y="211" font-size="11" font-family="Helvetica,Arial,sans-serif">encounter_key : integer</text>
+<text x="268" y="237" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="237" font-size="11" font-family="Helvetica,Arial,sans-serif">patient_key : bigint</text>
+<text x="268" y="263" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="263" font-size="11" font-family="Helvetica,Arial,sans-serif">provider_key : bigint</text>
+<text x="268" y="289" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="289" font-size="11" font-family="Helvetica,Arial,sans-serif">specialty_key : integer (derived)</text>
+<text x="268" y="315" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="315" font-size="11" font-family="Helvetica,Arial,sans-serif">department_key : integer</text>
+<text x="268" y="341" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="341" font-size="11" font-family="Helvetica,Arial,sans-serif">admission_date_key : integer</text>
+<text x="268" y="367" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="367" font-size="11" font-family="Helvetica,Arial,sans-serif">discharge_date_key : integer NULL</text>
+<text x="310" y="393" font-size="11" font-family="Helvetica,Arial,sans-serif">visit_type : text</text>
+<text x="310" y="419" font-size="11" font-family="Helvetica,Arial,sans-serif">length_of_stay_days : integer</text>
+<text x="310" y="445" font-size="11" font-family="Helvetica,Arial,sans-serif">readmitted_30d : boolean (precomputed)</text>
+<text x="310" y="471" font-size="11" font-family="Helvetica,Arial,sans-serif">days_to_next_admission : integer</text>
+<text x="310" y="497" font-size="11" font-family="Helvetica,Arial,sans-serif">encounter_count : integer</text>
+<rect x="260" y="576" width="320" height="278" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<line x1="260" y1="620" x2="580" y2="620" stroke="#6c8ebf" stroke-width="1.2"/>
+<line x1="304" y1="620" x2="304" y2="854" stroke="#6c8ebf" stroke-width="0.7" opacity="0.55"/>
+<text x="420.0" y="595" font-size="13" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">fact_billing</text>
+<text x="420.0" y="611" font-size="10" fill="#555" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">grain: one bill line</text>
+<text x="268" y="637" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">PK</text>
+<text x="310" y="637" font-size="11" font-family="Helvetica,Arial,sans-serif">billing_key : integer</text>
+<text x="268" y="663" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="663" font-size="11" font-family="Helvetica,Arial,sans-serif">encounter_key : integer</text>
+<text x="268" y="689" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="689" font-size="11" font-family="Helvetica,Arial,sans-serif">patient_key : bigint</text>
+<text x="268" y="715" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="715" font-size="11" font-family="Helvetica,Arial,sans-serif">specialty_key : integer</text>
+<text x="268" y="741" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="741" font-size="11" font-family="Helvetica,Arial,sans-serif">billed_date_key : integer</text>
+<text x="310" y="767" font-size="11" font-family="Helvetica,Arial,sans-serif">payer_type : text</text>
+<text x="310" y="793" font-size="11" font-family="Helvetica,Arial,sans-serif">charge_amount : numeric(12,2)</text>
+<text x="310" y="819" font-size="11" font-family="Helvetica,Arial,sans-serif">paid_amount : numeric(12,2)</text>
+<text x="310" y="845" font-size="11" font-family="Helvetica,Arial,sans-serif">is_duplicate : boolean</text>
+<rect x="260" y="924" width="320" height="174" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<line x1="260" y1="968" x2="580" y2="968" stroke="#6c8ebf" stroke-width="1.2"/>
+<line x1="304" y1="968" x2="304" y2="1098" stroke="#6c8ebf" stroke-width="0.7" opacity="0.55"/>
+<text x="420.0" y="943" font-size="13" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">fact_diagnosis</text>
+<text x="420.0" y="959" font-size="10" fill="#555" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">grain: one diagnosis line</text>
+<text x="268" y="985" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">PK</text>
+<text x="310" y="985" font-size="11" font-family="Helvetica,Arial,sans-serif">diagnosis_key : integer</text>
+<text x="268" y="1011" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="1011" font-size="11" font-family="Helvetica,Arial,sans-serif">encounter_key : integer</text>
+<text x="268" y="1037" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="1037" font-size="11" font-family="Helvetica,Arial,sans-serif">icd_key : integer</text>
+<text x="268" y="1063" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="1063" font-size="11" font-family="Helvetica,Arial,sans-serif">diagnosed_date_key : integer</text>
+<text x="310" y="1089" font-size="11" font-family="Helvetica,Arial,sans-serif">is_primary : boolean</text>
+<rect x="260" y="1168" width="320" height="174" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<line x1="260" y1="1212" x2="580" y2="1212" stroke="#6c8ebf" stroke-width="1.2"/>
+<line x1="304" y1="1212" x2="304" y2="1342" stroke="#6c8ebf" stroke-width="0.7" opacity="0.55"/>
+<text x="420.0" y="1187" font-size="13" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">fact_procedure</text>
+<text x="420.0" y="1203" font-size="10" fill="#555" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">grain: one procedure line</text>
+<text x="268" y="1229" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">PK</text>
+<text x="310" y="1229" font-size="11" font-family="Helvetica,Arial,sans-serif">procedure_key : integer</text>
+<text x="268" y="1255" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="1255" font-size="11" font-family="Helvetica,Arial,sans-serif">encounter_key : integer</text>
+<text x="268" y="1281" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="1281" font-size="11" font-family="Helvetica,Arial,sans-serif">cpt_key : integer</text>
+<text x="268" y="1307" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="1307" font-size="11" font-family="Helvetica,Arial,sans-serif">provider_key : bigint</text>
+<text x="268" y="1333" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="1333" font-size="11" font-family="Helvetica,Arial,sans-serif">performed_date_key : integer</text>
+<rect x="260" y="1412" width="320" height="174" rx="3" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.2"/>
+<line x1="260" y1="1456" x2="580" y2="1456" stroke="#d79b00" stroke-width="1.2"/>
+<line x1="304" y1="1456" x2="304" y2="1586" stroke="#d79b00" stroke-width="0.7" opacity="0.55"/>
+<text x="420.0" y="1431" font-size="13" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">bridge_dx_proc</text>
+<text x="420.0" y="1447" font-size="10" fill="#555" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">grain: one dx+proc pair per encounter</text>
+<text x="268" y="1473" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">PK</text>
+<text x="310" y="1473" font-size="11" font-family="Helvetica,Arial,sans-serif">bridge_key : bigint</text>
+<text x="268" y="1499" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="1499" font-size="11" font-family="Helvetica,Arial,sans-serif">encounter_key : integer</text>
+<text x="268" y="1525" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="1525" font-size="11" font-family="Helvetica,Arial,sans-serif">icd_key : integer</text>
+<text x="268" y="1551" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="310" y="1551" font-size="11" font-family="Helvetica,Arial,sans-serif">cpt_key : integer</text>
+<text x="310" y="1577" font-size="11" font-family="Helvetica,Arial,sans-serif">pair_count : integer</text>
+<rect x="1300" y="150" width="320" height="264" rx="3" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<line x1="1300" y1="180" x2="1620" y2="180" stroke="#82b366" stroke-width="1.2"/>
+<line x1="1344" y1="180" x2="1344" y2="414" stroke="#82b366" stroke-width="0.7" opacity="0.55"/>
+<text x="1460.0" y="170" font-size="13" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">dim_patient</text>
+<text x="1308" y="197" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">PK</text>
+<text x="1350" y="197" font-size="11" font-family="Helvetica,Arial,sans-serif">patient_key : bigint</text>
+<text x="1350" y="223" font-size="11" font-family="Helvetica,Arial,sans-serif">patient_id : integer NOT NULL</text>
+<text x="1350" y="249" font-size="11" font-family="Helvetica,Arial,sans-serif">master_patient_key : bigint → patient_key (F-05, not enforced)</text>
+<text x="1350" y="275" font-size="11" font-family="Helvetica,Arial,sans-serif">first_name : text</text>
+<text x="1350" y="301" font-size="11" font-family="Helvetica,Arial,sans-serif">last_name : text</text>
+<text x="1350" y="327" font-size="11" font-family="Helvetica,Arial,sans-serif">date_of_birth : date</text>
+<text x="1350" y="353" font-size="11" font-family="Helvetica,Arial,sans-serif">sex : char(1)  M / F / U</text>
+<text x="1350" y="379" font-size="11" font-family="Helvetica,Arial,sans-serif">city : text</text>
+<text x="1350" y="405" font-size="11" font-family="Helvetica,Arial,sans-serif">region : text</text>
+<rect x="1300" y="484" width="320" height="278" rx="3" fill="#fff2cc" stroke="#d6b656" stroke-width="1.2"/>
+<line x1="1300" y1="528" x2="1620" y2="528" stroke="#d6b656" stroke-width="1.2"/>
+<line x1="1344" y1="528" x2="1344" y2="762" stroke="#d6b656" stroke-width="0.7" opacity="0.55"/>
+<text x="1460.0" y="503" font-size="13" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">dim_provider_history</text>
+<text x="1460.0" y="519" font-size="10" fill="#555" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">SCD Type 2 — one row per time span</text>
+<text x="1308" y="545" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">PK</text>
+<text x="1350" y="545" font-size="11" font-family="Helvetica,Arial,sans-serif">provider_key : bigint</text>
+<text x="1350" y="571" font-size="11" font-family="Helvetica,Arial,sans-serif">provider_id : integer NOT NULL</text>
+<text x="1350" y="597" font-size="11" font-family="Helvetica,Arial,sans-serif">full_name : text</text>
+<text x="1350" y="623" font-size="11" font-family="Helvetica,Arial,sans-serif">npi : text</text>
+<text x="1308" y="649" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="1350" y="649" font-size="11" font-family="Helvetica,Arial,sans-serif">specialty_key : integer NOT NULL</text>
+<text x="1308" y="675" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">FK</text>
+<text x="1350" y="675" font-size="11" font-family="Helvetica,Arial,sans-serif">department_key : integer NOT NULL</text>
+<text x="1350" y="701" font-size="11" font-family="Helvetica,Arial,sans-serif">effective_from : date NOT NULL</text>
+<text x="1350" y="727" font-size="11" font-family="Helvetica,Arial,sans-serif">effective_to : date NOT NULL</text>
+<text x="1350" y="753" font-size="11" font-family="Helvetica,Arial,sans-serif">is_current : boolean NOT NULL</text>
+<rect x="1300" y="832" width="320" height="108" rx="3" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<line x1="1300" y1="862" x2="1620" y2="862" stroke="#82b366" stroke-width="1.2"/>
+<line x1="1344" y1="862" x2="1344" y2="940" stroke="#82b366" stroke-width="0.7" opacity="0.55"/>
+<text x="1460.0" y="852" font-size="13" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">dim_specialty</text>
+<text x="1308" y="879" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">PK</text>
+<text x="1350" y="879" font-size="11" font-family="Helvetica,Arial,sans-serif">specialty_key : integer</text>
+<text x="1350" y="905" font-size="11" font-family="Helvetica,Arial,sans-serif">specialty_id : integer NOT NULL</text>
+<text x="1350" y="931" font-size="11" font-family="Helvetica,Arial,sans-serif">specialty_name : text</text>
+<rect x="1300" y="1010" width="320" height="160" rx="3" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<line x1="1300" y1="1040" x2="1620" y2="1040" stroke="#82b366" stroke-width="1.2"/>
+<line x1="1344" y1="1040" x2="1344" y2="1170" stroke="#82b366" stroke-width="0.7" opacity="0.55"/>
+<text x="1460.0" y="1030" font-size="13" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">dim_department</text>
+<text x="1308" y="1057" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">PK</text>
+<text x="1350" y="1057" font-size="11" font-family="Helvetica,Arial,sans-serif">department_key : integer</text>
+<text x="1350" y="1083" font-size="11" font-family="Helvetica,Arial,sans-serif">department_id : integer NOT NULL</text>
+<text x="1350" y="1109" font-size="11" font-family="Helvetica,Arial,sans-serif">department_name : text</text>
+<text x="1350" y="1135" font-size="11" font-family="Helvetica,Arial,sans-serif">hospital_id : integer</text>
+<text x="1350" y="1161" font-size="11" font-family="Helvetica,Arial,sans-serif">hospital_name : text</text>
+<rect x="1300" y="1240" width="320" height="186" rx="3" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<line x1="1300" y1="1270" x2="1620" y2="1270" stroke="#82b366" stroke-width="1.2"/>
+<line x1="1344" y1="1270" x2="1344" y2="1426" stroke="#82b366" stroke-width="0.7" opacity="0.55"/>
+<text x="1460.0" y="1260" font-size="13" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">dim_date</text>
+<text x="1308" y="1287" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">PK</text>
+<text x="1350" y="1287" font-size="11" font-family="Helvetica,Arial,sans-serif">date_key : integer (YYYYMMDD)</text>
+<text x="1350" y="1313" font-size="11" font-family="Helvetica,Arial,sans-serif">full_date : date NOT NULL</text>
+<text x="1350" y="1339" font-size="11" font-family="Helvetica,Arial,sans-serif">year : integer NOT NULL</text>
+<text x="1350" y="1365" font-size="11" font-family="Helvetica,Arial,sans-serif">month : integer NOT NULL</text>
+<text x="1350" y="1391" font-size="11" font-family="Helvetica,Arial,sans-serif">month_name : text</text>
+<text x="1350" y="1417" font-size="11" font-family="Helvetica,Arial,sans-serif">quarter : integer</text>
+<rect x="1300" y="1496" width="320" height="108" rx="3" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<line x1="1300" y1="1526" x2="1620" y2="1526" stroke="#82b366" stroke-width="1.2"/>
+<line x1="1344" y1="1526" x2="1344" y2="1604" stroke="#82b366" stroke-width="0.7" opacity="0.55"/>
+<text x="1460.0" y="1516" font-size="13" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">dim_icd</text>
+<text x="1308" y="1543" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">PK</text>
+<text x="1350" y="1543" font-size="11" font-family="Helvetica,Arial,sans-serif">icd_key : integer</text>
+<text x="1350" y="1569" font-size="11" font-family="Helvetica,Arial,sans-serif">icd10_code : text NOT NULL</text>
+<text x="1350" y="1595" font-size="11" font-family="Helvetica,Arial,sans-serif">icd10_description : text</text>
+<rect x="1300" y="1674" width="320" height="108" rx="3" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<line x1="1300" y1="1704" x2="1620" y2="1704" stroke="#82b366" stroke-width="1.2"/>
+<line x1="1344" y1="1704" x2="1344" y2="1782" stroke="#82b366" stroke-width="0.7" opacity="0.55"/>
+<text x="1460.0" y="1694" font-size="13" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">dim_cpt</text>
+<text x="1308" y="1721" font-size="10" font-weight="bold" fill="#333" font-family="Helvetica,Arial,sans-serif">PK</text>
+<text x="1350" y="1721" font-size="11" font-family="Helvetica,Arial,sans-serif">cpt_key : integer</text>
+<text x="1350" y="1747" font-size="11" font-family="Helvetica,Arial,sans-serif">cpt_code : text NOT NULL</text>
+<text x="1350" y="1773" font-size="11" font-family="Helvetica,Arial,sans-serif">cpt_description : text</text>
+<text x="80" y="54" font-size="23" font-weight="bold" font-family="Helvetica,Arial,sans-serif">HealthTech — target reporting layer</text>
+<text x="80" y="84" font-size="12" fill="#555" font-family="Helvetica,Arial,sans-serif">Separate `reporting` schema on PostgreSQL 16. Central fact grain = one encounter (ADR-001). The clinical schema is read-only to this layer.</text>
+<text x="260" y="134" font-size="12" font-weight="bold" fill="#6c8ebf" font-family="Helvetica,Arial,sans-serif">FACTS</text>
+<text x="1300" y="134" font-size="12" font-weight="bold" fill="#82b366" font-family="Helvetica,Arial,sans-serif">DIMENSIONS</text>
+<rect x="260" y="1646" width="760" height="202" rx="3" fill="#f9f9f9" stroke="#b3b3b3" stroke-width="1"/>
+<text x="270" y="1666" font-size="12" font-weight="bold" font-family="Helvetica,Arial,sans-serif">Legend</text>
+<rect x="276" y="1680" width="20" height="14" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="306" y="1691" font-size="11" font-family="Helvetica,Arial,sans-serif">Fact — a business event (one row = one of them)</text>
+<rect x="276" y="1702" width="20" height="14" fill="#d5e8d4" stroke="#82b366"/>
+<text x="306" y="1713" font-size="11" font-family="Helvetica,Arial,sans-serif">Dimension — descriptive lookup, shared across facts</text>
+<rect x="276" y="1724" width="20" height="14" fill="#fff2cc" stroke="#d6b656"/>
+<text x="306" y="1735" font-size="11" font-family="Helvetica,Arial,sans-serif">SCD Type 2 — keeps dated history instead of overwriting</text>
+<rect x="276" y="1746" width="20" height="14" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="306" y="1757" font-size="11" font-family="Helvetica,Arial,sans-serif">Bridge — resolves the diagnosis-to-procedure many-to-many</text>
+<text x="276" y="1778" font-size="10" fill="#555" font-family="Helvetica,Arial,sans-serif">Reading a line, from the many end to the one end:</text>
+<text x="276" y="1792" font-size="10" fill="#555" font-family="Helvetica,Arial,sans-serif">• circle + crow's foot = ZERO or many — a dimension row may have no facts at all (a date with no encounters, a code never used).</text>
+<text x="276" y="1806" font-size="10" fill="#555" font-family="Helvetica,Arial,sans-serif">• double bar = EXACTLY one — the foreign key is NOT NULL, so every fact row has one, and only one, parent.</text>
+<text x="276" y="1820" font-size="10" fill="#555" font-family="Helvetica,Arial,sans-serif">• bar + circle, dashed = ZERO or one — the foreign key is nullable (only discharge_date_key: an encounter may still be open).</text>
+<text x="276" y="1834" font-size="10" fill="#555" font-family="Helvetica,Arial,sans-serif">Lines run only in the empty channels between the columns, so none crosses a table.</text>
+</g>
+</svg>

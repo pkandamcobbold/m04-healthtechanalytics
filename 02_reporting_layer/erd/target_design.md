@@ -1,17 +1,27 @@
 # Target reporting layer — design (ERD)
 
-**Rendered ERD (Lucidchart):** ![target design](target_design_lucid.png)
-Editable version: <https://lucid.app/lucidchart/ca22317b-8baa-457d-b56b-b6ad0177ad87/view>
-(The Mermaid source below is the version-controlled copy; the PNG is the Lucid export.)
+![target design](target_design.svg)
 
-**draw.io version (preferred for editing):** [`target_design.drawio`](target_design.drawio) —
-proper ERD table shapes: a header per table, one row per column with its type, a PK/FK gutter,
-and crow's-foot connectors attached to the exact foreign-key column. Open it in
-[app.diagrams.net](https://app.diagrams.net), the draw.io desktop app, or the VS Code
-"Draw.io Integration" extension. The file is plain XML, so it version-controls and diffs in git.
-Export a PNG from draw.io (File → Export as → PNG) as `target_design_drawio.png` if you want it
-rendered inline here.
+**The ERD of record is [`target_design.drawio`](target_design.drawio)**; the picture above
+([`target_design.svg`](target_design.svg)) is rendered from the same geometry so the diagram is
+viewable without opening anything. Both are produced by
+[`tools/make_erd.py`](../../tools/make_erd.py) — re-run `python tools/make_erd.py` after editing
+the table or relationship lists at the top of that script. Open the `.drawio` file in
+[app.diagrams.net](https://app.diagrams.net), the draw.io desktop app, or the VS Code "Draw.io
+Integration" extension.
 
+It shows all 12 modelled tables with every column and type, a PK/FK gutter, each table's **grain**
+as a subtitle, crow's-foot connectors attached to the exact foreign-key column, and a legend
+explaining the notation in plain words.
+
+It uses a **channel layout** so the diagram stays readable: facts in one column, dimensions in
+another, and three empty channels between and around them that carry nothing but connectors —
+fact→fact on the left, fact→dimension in the middle, dimension→dimension on the right. Every
+connector is orthogonal (out sideways, down its own vertical lane, in sideways) and every lane
+sits in a channel, so **no line ever crosses a table** and nothing runs diagonally.
+
+The Mermaid block below is a third rendering of the same model, inline for anyone reading this
+file on GitHub.
 
 A **separate `reporting` schema** on the same PostgreSQL 16 server (hard rule 1 — PostgreSQL
 only; hard rule 2 — the `clinical` schema is never touched, only read). The design is the fact
@@ -22,10 +32,34 @@ on top.
 Unlike the source, **every relationship here is an enforced foreign key** (solid lines) and every
 join column is indexed — that is what turns a 40-minute question into a sub-second one.
 
+### Reading the notation (cardinality)
+
+Every relationship in this design is **exactly one → zero-or-many**, with a single exception.
+The two ends are decided by different things, which is why it is worth stating:
+
+| End of the line | What it answers | What decides it |
+|---|---|---|
+| **Parent** (dimension) — double bar `‖` | How many parent rows does one fact row point at? | The **DDL**. All 21 foreign keys are `NOT NULL`, so the answer is **exactly one**. |
+| **Child** (fact) — circle + crow's foot `○<` | How many fact rows does one dimension row have? | **Nothing in the DDL constrains this.** A schema never forces a parent to have children, so the honest answer is **zero or many**. |
+
+**The one exception:** `fact_encounter.discharge_date_key` is the only nullable foreign key
+(`ddl.sql:133` — NULL means the encounter is still open), so its parent end is **zero-or-one**,
+drawn as a bar + circle on a dashed line.
+
+Why the child end is *zero*-or-many rather than one-or-many: a plain crow's foot would claim every
+dimension row has at least one fact. That is not true and not enforced — a calendar day with no
+encounters, an ICD code nobody used, an encounter that was never billed, an encounter with a
+diagnosis but no procedure (so no row in `bridge_dx_proc`) are all legal. Drawing it as
+one-or-many would be a promise the database does not keep.
+
+`bridge_dx_proc` looks like a many-to-many and conceptually is one; drawn as foreign keys it is
+three separate one-to-many relationships *into* the bridge. That is the point of the bridge — see
+[ADR-003](../../03_decisions/decisions/ADR-003-dx-proc-bridge.md).
+
 ```mermaid
 erDiagram
     dim_date              ||--o{ fact_encounter : "admission_date_key"
-    dim_date              ||--o{ fact_encounter : "discharge_date_key"
+    dim_date              |o--o{ fact_encounter : "discharge_date_key (nullable)"
     dim_patient           ||--o{ fact_encounter : "patient_key"
     dim_provider_history  ||--o{ fact_encounter : "provider_key (version @ admission)"
     dim_specialty         ||--o{ fact_encounter : "specialty_key"
@@ -42,6 +76,13 @@ erDiagram
     dim_provider_history  ||--o{ fact_procedure : "provider_key"
     dim_icd               ||--o{ bridge_dx_proc : "icd_key"
     dim_cpt               ||--o{ bridge_dx_proc : "cpt_key"
+
+    dim_patient           ||--o{ fact_billing   : "patient_key"
+    dim_specialty         ||--o{ fact_billing   : "specialty_key"
+    dim_date              ||--o{ fact_diagnosis : "diagnosed_date_key"
+    dim_date              ||--o{ fact_procedure : "performed_date_key"
+    dim_specialty         ||--o{ dim_provider_history : "specialty_key"
+    dim_department        ||--o{ dim_provider_history : "department_key"
 
     dim_date {
         int  date_key PK

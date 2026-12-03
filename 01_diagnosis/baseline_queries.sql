@@ -1,5 +1,5 @@
 -- ============================================================================
--- as_is_queries.sql  —  the four leadership questions, answered DIRECTLY
+-- baseline_queries.sql  —  the four leadership questions, answered DIRECTLY
 -- against the clinical schema (no reporting layer).
 -- ----------------------------------------------------------------------------
 -- These are the "before" baselines. We time them at scaled1x (x4) and

@@ -1,6 +1,6 @@
 # Memo to Dr. Efua Mensah
 
-**From:** Stanley Boateng
+**From:** Paapa Andam-Cobbold
 **Date:** 2026-12-03
 **About:** The new reporting system — what changed, what it costs, and what to watch
 

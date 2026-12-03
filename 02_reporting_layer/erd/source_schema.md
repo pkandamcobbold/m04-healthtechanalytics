@@ -1,9 +1,15 @@
 # Source clinical schema — as given (ERD)
 
-**Rendered ERD (Lucidchart):** ![source schema](source_schema_lucid.png)
-Editable version: <https://lucid.app/lucidchart/d2c79a48-a93b-4b43-90e7-c4de5cc38ba9/view>
-(The Mermaid source below is the version-controlled copy; the PNG is the Lucid export.)
+![source schema](source_schema.svg)
 
+**The ERD of record is [`source_schema.drawio`](source_schema.drawio)**; the picture above
+([`source_schema.svg`](source_schema.svg)) is rendered from the same geometry. Both are produced by
+[`tools/make_source_erd.py`](../../tools/make_source_erd.py). Open the `.drawio` file in
+[app.diagrams.net](https://app.diagrams.net), the draw.io desktop app, or the VS Code "Draw.io
+Integration" extension.
+
+It uses the same **channel layout** as the target ERD — transaction tables in one column,
+reference tables in the other, connectors confined to empty channels — so no line crosses a table.
 
 This is the clinical system reproduced exactly as extracted (`source/schema.sql`). It is a
 normalised transactional schema built to *record* care one row at a time. Two things the diagram
@@ -15,21 +21,21 @@ must make obvious, because they are the whole reason a reporting layer is needed
 - **No indexes beyond the primary keys.** Every analytical query is a full table scan, which is
   why Q3 could not finish and Q1 sits on the edge of the budget.
 
-> The lines are drawn as "one-to-many, optional" to reflect reality: the child *may* reference a
-> parent, but nothing guarantees the parent exists.
+> Every line is drawn **zero-or-one to zero-or-many, dashed**: the child *may* reference a parent,
+> but nothing guarantees that parent exists — and in this data it often doesn't.
 
 ```mermaid
 erDiagram
-    specialties ||..o{ providers   : "specialty_id — no FK"
-    departments ||..o{ providers   : "department_id — CURRENT only, no history (F-? SCD)"
-    specialties ||..o{ encounters  : "specialty_id — denormalised copy, no FK (F-01)"
-    departments ||..o{ encounters  : "department_id — added mid-window, NULL before (expected)"
-    patients    ||..o{ encounters  : "patient_id — no FK (F-07: 95 orphans)"
-    providers   ||..o{ encounters  : "provider_id — no FK (F-07: 240 orphans)"
-    encounters  ||..o{ diagnoses   : "encounter_id — no FK"
-    encounters  ||..o{ procedures  : "encounter_id — no FK"
-    encounters  ||..o{ billing     : "encounter_id — no FK (F-03: 311 orphans)"
-    providers   ||..o{ procedures  : "provider_id — no FK"
+    specialties |o..o{ providers   : "specialty_id — no FK"
+    departments |o..o{ providers   : "department_id — CURRENT only, no history (F-? SCD)"
+    specialties |o..o{ encounters  : "specialty_id — denormalised copy, no FK (F-01)"
+    departments |o..o{ encounters  : "department_id — added mid-window, NULL before (expected)"
+    patients    |o..o{ encounters  : "patient_id — no FK (F-07: 95 orphans)"
+    providers   |o..o{ encounters  : "provider_id — no FK (F-07: 240 orphans)"
+    encounters  |o..o{ diagnoses   : "encounter_id — no FK"
+    encounters  |o..o{ procedures  : "encounter_id — no FK"
+    encounters  |o..o{ billing     : "encounter_id — no FK (F-03: 311 orphans)"
+    providers   |o..o{ procedures  : "provider_id — no FK"
 
     specialties {
         integer specialty_id PK
@@ -101,7 +107,7 @@ erDiagram
 
 ## How to read it (for a non-DBA)
 
-- **`||..o{`** means "one optional-to-many": one patient *can* have many encounters — but the
+- **`|o..o{`** means "one optional-to-many": one patient *can* have many encounters — but the
   dotted line signals the link is **not enforced**, so a child can point at a missing parent.
 - **`PK`** marks the primary key — the only thing the database guarantees is unique.
 - Each table is an island. To answer any of the four leadership questions you must stitch several

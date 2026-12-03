@@ -1,6 +1,6 @@
 -- ============================================================================
 -- layer_queries.sql — the four leadership questions, answered against the
--- REPORTING LAYER (the "after"). Compare with 01_diagnosis/as_is_queries.sql.
+-- REPORTING LAYER (the "after"). Compare with 01_diagnosis/baseline_queries.sql.
 -- ----------------------------------------------------------------------------
 -- The hard work was done once, at load/refresh time, into the materialized
 -- marts. So each answer is now a tiny read of a pre-computed table — this is
