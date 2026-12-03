@@ -31,34 +31,27 @@ Fast enough to pull up mid-meeting: **≤ 2 s per question at default scale (sca
 | Q4 revenue | scaled1x | **0.56 s** | 0.74 s | ≤ 2 s | ✅ meets (HashAggregate, 288-row output) |
 | Q4 revenue | scaled3x | **1.23 s** | 1.25 s | ≤ 5 s | ✅ meets (sub-linear, ~2.2× of 1×) |
 
-### Why each is slow (the bottleneck, not just the time)
-- **Q1:** dominated by a `Sort` of all 554k rows that **spills to disk** (`external merge,
-  Disk: 28 MB`) because `work_mem` is 4 MB. The sort exists to compute
-  `count(DISTINCT patient_id)`. The table scan is only ~44 ms; caching is irrelevant
-  (cold ≈ warm) — the fix is **avoiding the sort**, not more RAM. At scaled3x the planner
-  goes parallel (Gather Merge, 2 workers) + JIT, so time grows only ~1.5× (not 3×) and it
-  still fits the 5 s budget — but the on-disk sort bottleneck is unchanged. Q1 is the
-  *mild* case: borderline at 1×, fine at 3×.
-- **Q2:** the many-to-many join does **not** explode — the hash join yields only ~948k rows
-  (fewer than the 1.02M diagnoses), because this data has <1 procedure per encounter on
-  average. The join is ~480 ms; the cost is again an `external merge` sort (~32 MB to disk)
-  before the group-aggregate. `LIMIT 50` is honest (top-N heapsort over the full aggregate).
-  Sort-bound, like Q1.
-- **Q3 (the budget-buster):** the correlated `EXISTS` with **no index** on `(patient_id,
-  admission_date)` forces a `SubPlan` that **seq-scans all ~554k encounters once per
-  discharged encounter** — an O(n²) nested loop. Estimated cost **≈ 20.5 billion**
-  (~40,000× Q2). It runs **twice** (the `readmitted` flag is referenced twice and the
-  one-use CTE was inlined). **Did not complete within 120 s at scaled1x**; strictly worse
-  at 3×. The fix is algorithmic — an index plus a window-function / pre-computed design —
-  **not** a bigger server. This query alone justifies the reporting layer.
-- **Q4 (the easy case):** a `Parallel Hash Join` (billing + encounters), then a
-  `HashAggregate` — **no disk-spilling sort**, because the result is only 288 rows
-  (specialty × month), so there is nothing large to sort. The only temp I/O is the build
-  hash spilling to 8 batches (~5 MB), which is minor. ~0.56 s warm. Q4 shows the pain is
-  **specific**, not "everything is slow" — honest diagnosis names what is fine (Q4) as well
-  as what is broken (Q3). Uses the same unreliable `encounters.specialty_id` as Q1.
-  At 3× the data it grows only ~2.2× (0.56 → 1.23 s), **sub-linear**: the 288-row output and
-  the parallel plan don't grow, only the two seq-scans do, and those split across 2 workers.
+### Why each one is slow (the real reason, in plain terms)
+
+- **Q1 (busyness) — borderline.** Most of the time goes into **sorting all 554k visits** to count
+  the distinct patients. The sort is too big for memory, so it spills to disk. Reading the table is
+  fast (~44 ms); the sort is the problem, so the fix is to **avoid the sort**, not add memory. At 3×
+  the database splits the work across 2 CPUs, so it grows only ~1.5× and still fits the budget — but
+  it's fragile.
+- **Q2 (combinations) — OK, just sort-heavy.** Pairing diagnoses with procedures does **not** blow
+  up (there's less than one procedure per visit on average). The cost is again a big sort before
+  totalling. The `LIMIT 50` is honest — the database still totals everything, then takes the top 50.
+- **Q3 (readmissions) — the one that breaks.** With no index to help, the database **re-reads all
+  554k visits once for every discharged visit** — that's hundreds of billions of comparisons. Its own
+  cost estimate is ~20.5 billion (about 40,000× Q2), and it runs the work twice. It **did not finish
+  in 120 seconds**, and is worse at 3×. The fix is to change the *approach* (work the flag out once,
+  ahead of time) — **not** a bigger server. This one question is the main reason the reporting layer
+  exists.
+- **Q4 (revenue) — the easy one.** It totals bills by specialty and month down to just 288 rows, so
+  there's nothing large to sort. ~0.56 s. Q4 proves the problem is **specific**, not "everything is
+  slow" — an honest diagnosis says what's fine as well as what's broken. At 3× it grows only ~2.2×
+  (0.56 → 1.23 s), because the small result doesn't grow — only the scanning does, and that splits
+  across CPUs.
 
 ## Before / after
 
@@ -102,13 +95,15 @@ is derived from the provider rather than the hand-copied field (F-01). These are
 regressions — each is traceable to a finding.
 
 ## Caveats
-- **Cold run isn't fully cold:** `docker compose restart db` clears Postgres's
-  `shared_buffers`, but the Linux-VM OS file cache survives, so the table scan stays fast.
-  A truly cold run needs restarting Docker Desktop. Our "cold" = cold Postgres cache,
+
+- **The "cold" run isn't fully cold.** Restarting the database clears the database's own memory
+  cache, but the operating system keeps its own file cache, so the data is still partly cached. A
+  truly cold start would need restarting Docker itself. So "cold" here means cold database cache,
   warm OS cache — stated honestly.
-- **Run-to-run variance** of ~±15% from laptop background activity; hence the median of 3.
-- **Q1 groups by `encounters.specialty_id`** (a denormalised copy with known integrity
-  issues — profiling check 90); the as-is baseline uses it because it's what an analyst has.
+- **Times vary ~±15%** run to run from other things happening on the laptop, which is why we take the
+  middle of 3 runs.
+- **The "before" Q1 and Q4 group by the visit's hand-copied specialty** (the unreliable field from
+  finding F-01) — because that's what an analyst actually has to work with on the raw system.
 - **Q3 readmission rates are high (~22–26%) and uniform across specialties.** This is a
   *definition* artefact, not a fault: the rate counts **any** later encounter within 30 days
   (planned follow-ups and outpatient visits included), which inflates it and flattens the

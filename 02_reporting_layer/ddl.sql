@@ -193,7 +193,28 @@ CREATE TABLE bridge_dx_proc (
 
 
 -- ============================================================================
--- 4. INDEXES — every join key and common filter/group key.
+-- 4. OPERATIONS — the refresh log (supports the Part 5 freshness monitor,
+--    05_improvement/refresh_monitor.sql). Lives here, not only in the
+--    improvement file, so a normal rebuild (this file + load_and_refresh.sql)
+--    can never silently lose the ability to log refreshes -- see the audit
+--    note in load_and_refresh.sql's refresh_marts() for why that mattered.
+-- ============================================================================
+
+CREATE TABLE refresh_log (
+    log_id       bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    mart_name    text        NOT NULL,
+    started_at   timestamptz NOT NULL,
+    finished_at  timestamptz,
+    duration_ms  numeric(12,1),
+    row_count    bigint,
+    status       text        NOT NULL,   -- 'success' | 'failed'
+    message      text
+);
+CREATE INDEX ix_refresh_log_mart_time ON refresh_log (mart_name, finished_at DESC);
+
+
+-- ============================================================================
+-- 5. INDEXES — every join key and common filter/group key.
 --    This (plus the enforced FKs) is what turns 40-minute questions into
 --    sub-second ones. Equality/join columns first, date keys for range/sort.
 -- ============================================================================

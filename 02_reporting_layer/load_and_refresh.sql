@@ -77,21 +77,38 @@ INSERT INTO dim_patient (patient_key, patient_id, master_patient_key,
                          first_name, last_name, date_of_birth, sex, city, region)
 VALUES (-1, -1, -1, NULL, NULL, NULL, 'U', NULL, NULL);
 
+-- Standardise sex FIRST, then dedup on (name, dob, standardised sex) -- not
+-- (name, dob) alone. Findings (F-05) showed 196 of the 240 same-name/dob groups
+-- share the same sex (likely one person entered twice -> merge), but 25 have a
+-- clear M/F conflict (likely two different real people who happen to share a
+-- name and birthdate -> must NOT merge). Partitioning on sex_std achieves both:
+-- a real M-vs-F conflict splits the group into two partitions (no merge), while
+-- two blank-sex records for the same name/dob still land in the same 'U'
+-- partition (nothing to conflict on, so they still merge). Partitioning on
+-- (name, dob) alone -- the earlier version of this query -- merged all 240
+-- groups including the 25 that should not have been, which could manufacture
+-- a false readmission (two different people's visit histories folded into one
+-- "master" patient timeline in the window function below).
+WITH patients_std AS (
+    SELECT
+        p.*,
+        CASE
+            WHEN lower(p.sex) IN ('m','male','1')   THEN 'M'
+            WHEN lower(p.sex) IN ('f','female','2') THEN 'F'
+            ELSE 'U'
+        END AS sex_std
+    FROM clinical.patients p
+)
 INSERT INTO dim_patient (patient_key, patient_id, master_patient_key,
                          first_name, last_name, date_of_birth, sex, city, region)
-SELECT p.patient_id,
-       p.patient_id,
-       min(p.patient_id) OVER (
-           PARTITION BY lower(p.first_name), lower(p.last_name), p.date_of_birth
-       ) AS master_patient_key,
-       p.first_name, p.last_name, p.date_of_birth,
-       CASE
-           WHEN lower(p.sex) IN ('m','male','1')   THEN 'M'
-           WHEN lower(p.sex) IN ('f','female','2') THEN 'F'
-           ELSE 'U'
-       END,
-       p.city, p.region
-FROM clinical.patients p;
+SELECT
+    p.patient_id,
+    p.patient_id,
+    min(p.patient_id) OVER (
+        PARTITION BY lower(p.first_name), lower(p.last_name), p.date_of_birth, p.sex_std
+    ) AS master_patient_key,
+    p.first_name, p.last_name, p.date_of_birth, p.sex_std, p.city, p.region
+FROM patients_std p;
 
 -- ---- dim_provider_history (SCD Type 2) -------------------------------------
 -- HONEST: the source stores only each provider's CURRENT department/specialty,
@@ -168,8 +185,16 @@ WITH enc AS (
     FROM clinical.encounters e
     LEFT JOIN dim_patient dp
            ON dp.patient_id = e.patient_id
+    -- SCD-2 temporal match: the provider VERSION valid at admission, not just the
+    -- provider. Only one version exists per provider today, so this join behaves
+    -- identically to a plain provider_id match right now -- but it is what makes
+    -- the design correct the day a second version is recorded (a department or
+    -- specialty change). Without the date condition, a provider with 2+ versions
+    -- would match this join twice per encounter, and the INSERT below would then
+    -- try to insert the same encounter_key twice and fail on the primary key.
     LEFT JOIN dim_provider_history dph
-           ON dph.provider_id = e.provider_id         -- single version; date match trivial today
+           ON dph.provider_id = e.provider_id
+          AND e.admission_date BETWEEN dph.effective_from AND dph.effective_to
 ),
 windowed AS (
     SELECT
@@ -272,7 +297,10 @@ SELECT
 FROM clinical.procedures p
 LEFT JOIN fact_encounter fe        ON fe.encounter_key = p.encounter_id
 LEFT JOIN dim_cpt dc               ON dc.cpt_code      = p.cpt_code
-LEFT JOIN dim_provider_history dph ON dph.provider_id  = p.provider_id;
+-- Same SCD-2 temporal match as fact_encounter above -- the provider version
+-- valid on the day the procedure was performed, not just any version.
+LEFT JOIN dim_provider_history dph ON dph.provider_id  = p.provider_id
+                                  AND p.performed_at BETWEEN dph.effective_from AND dph.effective_to;
 
 -- ---- bridge_dx_proc (resolve the Q2 many-to-many once) ----------------------
 -- One row per (encounter, icd, cpt) co-occurrence, with how many times it paired.
@@ -383,21 +411,45 @@ CREATE UNIQUE INDEX uq_mart_revenue_specialty_month
 
 
 -- ============================================================================
--- C. REFRESH — one routine, meant to run on a schedule
+-- C. REFRESH — one routine, meant to run on a schedule, self-logging
 -- ============================================================================
 -- The marts are saved ANSWERS: fast to read, stale until refreshed. CONCURRENTLY
 -- means readers are never blocked during a refresh (it needs the UNIQUE indexes
 -- above). Documented schedule: nightly after the clinical extract lands (e.g.
 -- 02:00), plus on demand. In production this is called by pg_cron / an external
 -- scheduler; here you run reporting.refresh_marts() or re-run this whole file.
+--
+-- This procedure writes to `refresh_log` (defined in ddl.sql) so Part 5's
+-- freshness monitor (05_improvement/refresh_monitor.sql) always has data to
+-- read -- there is no separate "plain" version of refresh_marts() to regress
+-- to, so a normal rebuild of the layer can never silently disable the monitor.
+-- No EXCEPTION block around the refresh (REFRESH ... CONCURRENTLY cannot run
+-- in a subtransaction); instead each mart COMMITs on its own, so if mart k
+-- fails, marts 1..k-1 are already logged fresh and mart k simply shows STALE
+-- in v_data_health -- which is exactly the alert the monitor is for.
 -- Schema-qualified so the procedure works from any session's search_path.
 CREATE OR REPLACE PROCEDURE refresh_marts()
 LANGUAGE plpgsql AS $$
+DECLARE
+    r       text;
+    v_start timestamptz;
+    v_rows  bigint;
+    marts   text[] := ARRAY['mart_specialty_month',
+                            'mart_dx_proc_combos',
+                            'mart_readmission_by_specialty',
+                            'mart_revenue_specialty_month'];
 BEGIN
-    REFRESH MATERIALIZED VIEW CONCURRENTLY reporting.mart_specialty_month;
-    REFRESH MATERIALIZED VIEW CONCURRENTLY reporting.mart_dx_proc_combos;
-    REFRESH MATERIALIZED VIEW CONCURRENTLY reporting.mart_readmission_by_specialty;
-    REFRESH MATERIALIZED VIEW CONCURRENTLY reporting.mart_revenue_specialty_month;
+    FOREACH r IN ARRAY marts LOOP
+        v_start := clock_timestamp();
+        EXECUTE format('REFRESH MATERIALIZED VIEW CONCURRENTLY reporting.%I', r);
+        EXECUTE format('SELECT count(*) FROM reporting.%I', r) INTO v_rows;
+        INSERT INTO reporting.refresh_log
+            (mart_name, started_at, finished_at, duration_ms, row_count, status, message)
+        VALUES (r, v_start, clock_timestamp(),
+                extract(epoch FROM clock_timestamp() - v_start) * 1000,
+                v_rows, 'success', NULL);
+        COMMIT;   -- make each mart's progress durable independently
+    END LOOP;
 END;
 $$;
 

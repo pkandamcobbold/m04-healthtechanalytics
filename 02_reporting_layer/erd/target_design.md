@@ -4,6 +4,14 @@
 Editable version: <https://lucid.app/lucidchart/ca22317b-8baa-457d-b56b-b6ad0177ad87/view>
 (The Mermaid source below is the version-controlled copy; the PNG is the Lucid export.)
 
+**draw.io version (preferred for editing):** [`target_design.drawio`](target_design.drawio) —
+proper ERD table shapes: a header per table, one row per column with its type, a PK/FK gutter,
+and crow's-foot connectors attached to the exact foreign-key column. Open it in
+[app.diagrams.net](https://app.diagrams.net), the draw.io desktop app, or the VS Code
+"Draw.io Integration" extension. The file is plain XML, so it version-controls and diffs in git.
+Export a PNG from draw.io (File → Export as → PNG) as `target_design_drawio.png` if you want it
+rendered inline here.
+
 
 A **separate `reporting` schema** on the same PostgreSQL 16 server (hard rule 1 — PostgreSQL
 only; hard rule 2 — the `clinical` schema is never touched, only read). The design is the fact

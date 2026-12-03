@@ -1,0 +1,12 @@
+# Improvement evidence
+
+Proof that the data-freshness monitor (`05_improvement/refresh_monitor.sql`) works end to end.
+
+- **`monitor_demo.txt`** — one capture showing the full cycle:
+  1. a clean refresh → `OK: all 4 marts fresh`
+  2. a simulated missed/failed overnight refresh (one mart backdated 2 days) → `ALERT: 1 mart(s)
+     not fresh: mart_revenue_specialty_month (STALE)`, with the per-mart `v_data_health` detail
+  3. a re-run refresh → back to `OK`
+
+This is the whole value proposition: the monitor flags a stale report **before** an analyst
+presents a wrong number. Reproduce with the command in `05_improvement/` (see the lab README).

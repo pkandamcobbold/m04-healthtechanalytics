@@ -1,61 +1,58 @@
-# ADR-005 — What we pre-computed (and why not just index the clinical DB)
+# ADR-005 — What we worked out ahead of time (and why not just speed up the clinical database)
 
 **Status:** Accepted (2026-12-03).
 
 ## Context
 
-The committed latency budget is **≤ 2 s per question at default scale, ≤ 5 s at 3×**. The as-is
-measurements showed the raw schema misses it: Q1 is borderline (2.07 s), and Q3 (readmissions)
-**did not finish in 120 s** because its correlated self-join is O(n²). We must get inside budget
-**without touching the clinical system** (hard rule 2 — that load is what endangered bedside care).
+The agreed speed target is **≤ 2 seconds per question at normal scale, ≤ 5 seconds at 3×.** The
+"before" measurements show the raw system misses it: busyness is borderline (2.07 s) and the
+readmission question **never finished in 120 seconds** because of how it's computed (it re-checks
+every visit for every visit). We have to hit the target **without touching the clinical system** —
+that load is what put patient care at risk.
 
 ## Decision
 
-Pre-compute in two layers, keeping **correctness in the atomic facts and speed in derived copies**:
+Work the answers out ahead of time, in two layers — **correctness in the base tables, speed in the
+saved answers:**
 
-1. **A readmission flag on `fact_encounter`** (`readmitted_30d`, plus `days_to_next_admission`),
-   computed **once at load** with a single window-function pass over each patient's visits. This
-   collapses Q3 from "re-scan every visit for every visit" to a simple `count(... FILTER ...)`.
-2. **Four materialized marts** — saved *answers* for Q1–Q4 — refreshed on a schedule. Each question
-   reads a small summary (≤ 931 rows) instead of scanning the facts.
+1. **A readmission flag on each visit** (`readmitted_30d`), worked out **once at load** in a single
+   pass over each patient's visits. This turns the readmission question from "re-check every visit"
+   into a simple count.
+2. **Four saved-answer tables (marts)** — one per question — rebuilt on a schedule. Each question
+   reads a small summary instead of scanning the base tables.
 
 ## Alternatives considered
 
 **Add indexes to the clinical database and keep querying it live.**
-- *How it would work:* index `encounters(patient_id, admission_date)` etc. and run the four
-  questions against `clinical`.
-- *Why attractive:* no second copy; always live; less to build.
-- *Why rejected:* three reasons. (1) It is the **forbidden action** — we must never modify the
-  clinical system. (2) Indexes add **write-overhead to every insert** on the live clinical system —
-  the exact load that was endangering patient care, so it makes the original problem worse. (3) Even
-  setting those aside, **indexes alone don't fix Q3's algorithm** (the O(n²) self-join), and give us
-  none of the cleaned/deduped data, the SCD-2 history, or the derived specialty. Insufficient *and*
-  unsafe.
+- *Attractive:* no second copy; always live.
+- *Rejected:* three reasons. (1) It's the **forbidden action** — we must never change the clinical
+  system. (2) Indexes **slow down every save** on the live clinical system — the exact load that
+  endangered patient care, so it makes the original problem worse. (3) Even ignoring those, indexes
+  **don't fix the readmission blow-up**, and give us none of the cleaned, de-duplicated,
+  history-aware data. Not enough, and unsafe.
 
-**Index the reporting facts and query them live (no marts).**
-- *Why attractive:* always fresh; one fewer layer.
-- *Why rejected:* still scans and sorts hundreds of thousands of rows per question — Q1 stays
-  borderline and the readmission self-join stays expensive. The marts make query time **independent
-  of data volume** (proven: unchanged from 1× to 3×), which live querying can't.
+**Index the reporting base tables and query them live (no saved answers).**
+- *Attractive:* always fresh; one fewer layer.
+- *Rejected:* still scans hundreds of thousands of rows per question — busyness stays borderline and
+  the readmission computation stays heavy. The saved answers make query time **independent of data
+  size** (proven: unchanged from 1× to 3×).
 
-**Pre-compute everything into one big summary and drop the atomic facts.**
-- *Why attractive:* smallest, fastest.
-- *Why rejected:* throws away drill-down and any question not yet asked — the exact brittleness we
-  rejected in ADR-001.
+**Pre-total everything into one big summary and drop the base tables.**
+- *Rejected:* throws away detail and any question not yet asked — the same brittleness we rejected in
+  ADR-001.
 
 ## Consequences
 
-- **Buys:** every question answers in **sub-millisecond** at both scales, thousands of times inside
-  budget, with the clinical system untouched.
-- **Costs:** the answers are **as-of-last-refresh** (stale between refreshes), and a scheduled
-  refresh runs nightly (~3 s at 1×, ~5 s at 3×, concurrent so no one is blocked).
-- **Cost if I'm wrong:** if leadership needs **real-time** figures, a nightly mart is the wrong tool
-  and would mislead.
-- **What would make me revisit:** a requirement for near-real-time reporting (then: incremental
-  refresh, or triggers maintaining the marts, or a streaming approach) — a bigger build we did not
-  take on because monthly leadership reporting doesn't need it.
+- **Buys:** every question answers in **under a millisecond** at both scales, with the clinical system
+  untouched.
+- **Costs:** answers are **as of the last update** (not live), and an update runs nightly (~3 s at
+  1×, ~5 s at 3×, without blocking anyone).
+- **Cost if wrong:** if leadership needs **live** figures, a nightly saved answer is the wrong tool.
+- **What would make me revisit:** a need for near-live reporting (then: update the saved answers more
+  often, or incrementally) — a bigger build we didn't take on, because monthly leadership reporting
+  doesn't need it.
 
 ## What this survives
 
-20%/year growth and the 3× test (query time flat; only refresh lengthens), and new questions (add a
-mart without disturbing the others).
+20%/year growth and the 3× test (query time stays flat; only the update lengthens), and new questions
+(add a saved-answer table without disturbing the others).

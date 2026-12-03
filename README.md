@@ -103,13 +103,17 @@ docker compose exec -w /work db psql -U postgres -d scaled1x -v ON_ERROR_STOP=1 
 docker compose exec -w /work db psql -U postgres -d scaled1x -v ON_ERROR_STOP=1 -f 02_reporting_layer/load_and_refresh.sql
 # re-answer + time the four questions (now sub-millisecond):
 docker compose exec -w /work db psql -U postgres -d scaled1x -f 02_reporting_layer/layer_queries.sql
-# refresh the saved answers on demand (runs nightly in production):
+# refresh the saved answers on demand (runs nightly in production; self-logs to
+# refresh_log, which ddl.sql creates -- so the Part 5 monitor below always has data):
 docker compose exec -w /work db psql -U postgres -d scaled1x -c "CALL reporting.refresh_marts();"
 ```
 The layer is explained for a non-DBA in `02_reporting_layer/how_it_works.md`; the design is in
 `02_reporting_layer/erd/` (Lucidchart PNGs + Mermaid). Design rationale is in `03_decisions/`.
 
-**Part 5 — Improvement.** Install the data-freshness monitor (after the layer is built).
+**Part 5 — Improvement.** The two stateful pieces (the `refresh_log` table and the self-logging
+`refresh_marts()` procedure) are already live after Part 2 above — they're part of the base build on
+purpose, so a normal rebuild can never silently lose them. This step adds the two read-only pieces
+your team actually looks at:
 ```powershell
 docker compose exec -w /work db psql -U postgres -d scaled1x -v ON_ERROR_STOP=1 -f 05_improvement/refresh_monitor.sql
 docker compose exec -w /work db psql -U postgres -d scaled1x -c "SELECT * FROM reporting.v_data_health;"

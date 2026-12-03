@@ -1,61 +1,61 @@
-# ADR-001 — Grain of the central fact table
+# ADR-001 — What one row of the central table means
 
-**Status:** Locked (2026-12-02). Gate passed before any DDL.
-**Expand in Part 3:** full Alternatives section. This file is the locked record the build sits on.
+**Status:** Locked (2026-12-02), before any tables were created.
 
 ## Context
 
-The reporting layer must answer four questions fast: Q1 busyness (encounters + distinct
-patients by visit type / specialty / month), Q2 diagnosis–procedure combinations, Q3 30-day
-readmission rate by specialty, Q4 revenue by specialty by month. The grain of the central fact
-table — what one row stands for — is decided before any table is created, because the DDL, the
-load, and every report are built on it; changing it later means rewriting all three.
+The reporting layer must answer four questions fast: busyness by specialty and month;
+diagnosis-and-procedure combinations; 30-day readmission rate by specialty; revenue by specialty and
+month. Before building anything, we have to decide **what one row of the central table stands for** —
+the "grain." Everything else is built on it, so changing it later means rewriting the tables, the
+load, and the reports.
 
 ## Decision
 
-**The central fact is `fact_encounter`, at grain: one row = one completed patient encounter
-(one patient visit).**
+**The central table is `fact_encounter`, and one row = one patient visit (encounter).**
 
-This is the **atomic** grain — the finest business event the source records — not a
-pre-aggregated level. Summaries (e.g. specialty × month) are built *on top* as materialized
-marts, never baked into the base.
+This is the **smallest real event** the questions need — not a pre-totalled summary. Summaries (like
+specialty-by-month) are built *on top* as saved answers, never baked into the base.
 
-Because two questions are finer than the encounter, the model is a small **fact constellation**
-sharing conformed dimensions (patient, provider, specialty, date), not one table:
+Because two questions need finer detail than a visit, the design is a small **set of linked tables**,
+not one big table:
 
-| Fact | Grain (one row =) | Serves |
+| Table | One row = | Used for |
 |---|---|---|
-| `fact_encounter` | one encounter | Q1, Q3 |
-| `fact_billing` | one bill line | Q4 |
-| `fact_diagnosis`, `fact_procedure` | one diagnosis / one procedure line | Q2 (+ dx↔proc bridge) |
+| `fact_encounter` | one visit | busyness, readmissions |
+| `fact_billing` | one bill | revenue |
+| `fact_diagnosis`, `fact_procedure` | one diagnosis / one procedure | the dx-procedure pairs |
 
-## Alternatives considered (summary — expanded in Part 3)
+## Alternatives considered
 
-- **Pre-aggregated base (one row per specialty-month).** Attractive: tiny and fast. Rejected:
-  Q3 (per-visit 30-day gap) becomes impossible, and you can never drill down from a summary.
-- **One big table (billing folded into the encounter row).** Attractive: single table, simple
-  joins. Rejected: a visit has many bills, and 311 bills have no encounter at all (finding
-  F-03) — folding revenue into the encounter row makes that money vanish silently. A bill-grain
-  fact with an "unknown encounter" member keeps it visible.
+**Pre-totalled base (one row per specialty-month).**
+- *Attractive:* tiny and fast.
+- *Rejected:* the readmission question needs individual visits with their own dates, so it becomes
+  impossible — and you can never break a total back into its parts.
+
+**One big table (bills folded into the visit row).**
+- *Attractive:* one table, simple.
+- *Rejected:* a visit has many bills, and 311 bills have no visit at all (finding F-03) — folding
+  revenue into the visit row makes that money vanish. A separate bills table with an "Unknown" row
+  keeps it visible.
 
 ## Consequences
 
-- **Buys:** answers all four questions from one atomic foundation; supports questions not yet
-  asked (by provider, by length-of-stay, etc.); isolates speed (marts) from correctness (facts).
-- **Costs:** more than one fact table; summaries must be built and refreshed on top.
-- **Cost if I'm wrong:** if the real atomic unit is finer than the encounter (e.g. transfers or
-  multi-department stays hidden inside one `encounter_id`), encounter-level specialty/department
-  is a simplification and some rollups are approximate.
-- **What would make me revisit:** evidence that a single `encounter_id` spans more than one
-  department/specialty, or a new question that needs a finer clinical event.
+- **Buys:** answers all four questions from one solid base; supports questions not yet asked (by
+  provider, by length of stay); keeps speed (summaries) separate from correctness (the base tables).
+- **Costs:** more than one table; summaries must be built and refreshed on top.
+- **Cost if wrong:** if the true unit is finer than a visit (e.g. a single visit that spans two
+  departments), then visit-level department/specialty is a simplification and some totals are
+  approximate.
+- **What would make me revisit:** evidence that one visit spans more than one department/specialty,
+  or a new question needing a finer event.
 
 ## What this survives
 
-20% yearly growth and the 3× scale test (atomic rows grow linearly; marts stay small), and new
-specialty/provider/time rollups without a schema change.
+20%/year growth and the 3× test (the base grows steadily; the summaries stay small), and new
+specialty/time breakdowns without a schema change.
 
-## Assumption to confirm (honesty)
+## Assumption to confirm
 
-An encounter is treated as one visit at one specialty/department. If transfers or
-multi-department stays exist within a single `encounter_id`, that assumption is a simplification
-and interacts with the provider-department-history (SCD Type 2) requirement.
+A visit is treated as one event at one specialty/department. If visits span departments, that's a
+simplification — and it links to the provider-history work in ADR-004.
