@@ -74,6 +74,20 @@ Warm medians at **scaled1x** (default scale). "After" = reading the materialized
 Cold runs (after `docker compose restart db`) stay ≈ 1 ms — the marts are tiny, so caching
 barely matters. All four sit **thousands of times inside** the ≤ 2 s budget.
 
+At **scaled3x** (×12, 1.66M encounters) the query times barely move — Q1 0.72 ms, Q2 0.30 ms,
+Q3 0.05 ms, Q4 0.15 ms — because the marts don't grow with the data (same specialties, months,
+visit types → the same 931 / 555 / 13 / 312 rows). **Query speed is independent of data volume.**
+Only the refresh scales, and sub-linearly: `refresh_marts()` = 2.83 s at 1× → **4.996 s at 3×**
+(~1.8× for 3× the data). This is the core scalability argument: at 20%/year growth, the reports
+stay sub-millisecond; only the scheduled refresh slowly lengthens.
+
+| Query | Before 1× | After 1× | After 3× | Budget met? |
+|---|---|---|---|---|
+| Q1 | 2.07 s | 0.43 ms | 0.72 ms | ✅ (1× and 3×) |
+| Q2 | 1.66 s | 0.19 ms | 0.30 ms | ✅ |
+| Q3 | > 120 s DNF | 0.05 ms | 0.05 ms | ✅ |
+| Q4 | 0.56 s | 0.19 ms | 0.15 ms | ✅ |
+
 **Where the cost went (honest):** the work didn't disappear — it moved to **load + refresh
 time**, paid once on a schedule instead of on every query. Measured at scaled1x:
 `reporting.refresh_marts()` (all four marts, `CONCURRENTLY`) = **2.83 s**. A full rebuild
