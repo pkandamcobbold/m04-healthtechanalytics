@@ -82,3 +82,47 @@ docker compose exec -w /work/source/scaled1x db psql -U postgres -d scaled1x -v 
 docker compose exec -w /work/source/scaled1x db psql -U postgres -d scaled1x -v ON_ERROR_STOP=1 -f /work/source/load.sql
 ```
 Repeat with `scaled3x` for the 3× database.
+
+## Full run order (reproduce every result)
+
+After Phase 0 and the scaled databases exist, everything else runs against `scaled1x` (default
+scale) and `scaled3x` (3×). Replace `-d scaled1x` with `-d scaled3x` to reproduce the 3× numbers.
+
+**Part 1 — Diagnose (the "before").** Prove the pain and find the data faults.
+```powershell
+# profiling dashboard (one row per data-quality check)
+docker compose exec -w /work db psql -U postgres -d scaled1x -f 01_diagnosis/profiling/integrity_checks.sql
+# time the four questions against the RAW clinical schema (see as_is_queries.sql for each)
+#   -> captured in evidence/as_is/ ; Q3 does not finish (that is the point)
+```
+Findings are written up in `04_writeup/data_findings.md`; timings in `04_writeup/measurement_report.md`.
+
+**Part 2 — Build (the "after").** Create the reporting layer, load it, answer the four questions fast.
+```powershell
+docker compose exec -w /work db psql -U postgres -d scaled1x -v ON_ERROR_STOP=1 -f 02_reporting_layer/ddl.sql
+docker compose exec -w /work db psql -U postgres -d scaled1x -v ON_ERROR_STOP=1 -f 02_reporting_layer/load_and_refresh.sql
+# re-answer + time the four questions (now sub-millisecond):
+docker compose exec -w /work db psql -U postgres -d scaled1x -f 02_reporting_layer/layer_queries.sql
+# refresh the saved answers on demand (runs nightly in production):
+docker compose exec -w /work db psql -U postgres -d scaled1x -c "CALL reporting.refresh_marts();"
+```
+The layer is explained for a non-DBA in `02_reporting_layer/how_it_works.md`; the design is in
+`02_reporting_layer/erd/` (Lucidchart PNGs + Mermaid). Design rationale is in `03_decisions/`.
+
+**Part 5 — Improvement.** Install the data-freshness monitor (after the layer is built).
+```powershell
+docker compose exec -w /work db psql -U postgres -d scaled1x -v ON_ERROR_STOP=1 -f 05_improvement/refresh_monitor.sql
+docker compose exec -w /work db psql -U postgres -d scaled1x -c "SELECT * FROM reporting.v_data_health;"
+docker compose exec -w /work db psql -U postgres -d scaled1x -c "SELECT reporting.data_health_summary();"
+```
+
+## The deliverables (what to read)
+
+1. **Diagnosis** — `04_writeup/data_findings.md` (ranked faults), `04_writeup/measurement_report.md`
+   (before/after timings), `01_diagnosis/` (queries + profiling).
+2. **Reporting layer** — `02_reporting_layer/` (ERDs, DDL, load/refresh, queries, how-it-works).
+3. **Decisions** — `03_decisions/decisions/ADR-00*.md` + `03_decisions/nosql_memo.md`.
+4. **Client memo** — `04_writeup/client_memo.md` (one page, for Dr. Mensah).
+5. **Improvement** — `05_improvement/` (data-freshness monitor + write-up).
+
+All raw proof is in `evidence/`.
