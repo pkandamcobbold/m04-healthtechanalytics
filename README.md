@@ -39,10 +39,10 @@ Median of warm runs at default scale (×4). Full method and the 3× figures are 
 
 | Question | Clinical schema, as-is | Reporting layer | Budget ≤ 2 s |
 |---|---|---|---|
-| Q1 — how busy is each specialty, by month? | 2.07 s | 0.43 ms | ✅ |
-| Q2 — what conditions & treatments go together? | 1.66 s | 0.19 ms | ✅ |
-| Q3 — which specialties keep readmitting? | **did not finish (> 120 s)** | 0.05 ms | ✅ |
-| Q4 — where does the money come from? | 0.56 s | 0.19 ms | ✅ |
+| Q1 — how busy is each specialty, by month? | 2.07 s | 0.43 ms | Yes |
+| Q2 — what conditions & treatments go together? | 1.66 s | 0.19 ms | Yes |
+| Q3 — which specialties keep readmitting? | **did not finish (> 120 s)** | 0.05 ms | Yes |
+| Q4 — where does the money come from? | 0.56 s | 0.19 ms | Yes |
 
 The answers stay the same size as the hospital grows, so they stay instant at 3×. Only the nightly
 refresh gets longer: 2.83 s → 5.00 s.

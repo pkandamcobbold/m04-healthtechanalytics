@@ -52,7 +52,7 @@ real `month` column, instead of calculating the month from a date on every singl
 | Warm median, production scale | **2.07 s** (1.7–2.2 s) | **0.43 ms** |
 | At 3× the data | 3.12 s | **0.72 ms** |
 | Rows read | 554,752 | 931 |
-| Budget ≤ 2 s / ≤ 5 s | ⚠️ borderline | ✅ about 4,800× inside it |
+| Budget ≤ 2 s / ≤ 5 s | Borderline | Yes — about 4,800× inside it |
 
 The 931 rows do not grow with the hospital — it is one row per specialty, month and
 visit type. Three times the data, same 931 rows.

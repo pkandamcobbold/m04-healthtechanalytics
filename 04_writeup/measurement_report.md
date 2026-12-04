@@ -31,14 +31,14 @@ before the layer was built, so it could not be set to whatever the result happen
 
 | Query | DB | Warm median | Cold | Target | Met? |
 |---|---|---|---|---|---|
-| Q1 busyness | scaled1x | **2.07 s** | 1.81 s | ≤ 2 s | ⚠️ borderline (1.7–2.2 s observed) |
-| Q1 busyness | scaled3x | **3.12 s** | 3.26 s | ≤ 5 s | ✅ meets (parallel plan) |
-| Q2 dx-proc combos | scaled1x | **1.66 s** | 1.64 s | ≤ 2 s | ✅ meets |
-| Q2 dx-proc combos | scaled3x | **1.90 s** | 2.24 s | ≤ 5 s | ✅ meets (HashAggregate) |
-| Q3 readmissions | scaled1x | **> 120 s (did not complete)** | — | ≤ 2 s | ❌ unusable |
-| Q3 readmissions | scaled3x | worse (not run) | — | ≤ 5 s | ❌ strictly worse than 1× |
-| Q4 revenue | scaled1x | **0.56 s** | 0.74 s | ≤ 2 s | ✅ meets (HashAggregate, 288-row output) |
-| Q4 revenue | scaled3x | **1.23 s** | 1.25 s | ≤ 5 s | ✅ meets (sub-linear, ~2.2× of 1×) |
+| Q1 busyness | scaled1x | **2.07 s** | 1.81 s | ≤ 2 s | Borderline (1.7–2.2 s observed) |
+| Q1 busyness | scaled3x | **3.12 s** | 3.26 s | ≤ 5 s | Met (parallel plan) |
+| Q2 dx-proc combos | scaled1x | **1.66 s** | 1.64 s | ≤ 2 s | Met |
+| Q2 dx-proc combos | scaled3x | **1.90 s** | 2.24 s | ≤ 5 s | Met (HashAggregate) |
+| Q3 readmissions | scaled1x | **> 120 s (did not complete)** | — | ≤ 2 s | Not met — unusable |
+| Q3 readmissions | scaled3x | worse (not run) | — | ≤ 5 s | Not met — strictly worse than 1× |
+| Q4 revenue | scaled1x | **0.56 s** | 0.74 s | ≤ 2 s | Met (HashAggregate, 288-row output) |
+| Q4 revenue | scaled3x | **1.23 s** | 1.25 s | ≤ 5 s | Met (sub-linear, ~2.2× of 1×) |
 
 ### Why each one is slow (the real reason, in plain terms)
 
@@ -85,10 +85,10 @@ stay sub-millisecond; only the scheduled refresh slowly lengthens.
 
 | Query | Before 1× | After 1× | After 3× | Budget met? |
 |---|---|---|---|---|
-| Q1 | 2.07 s | 0.43 ms | 0.72 ms | ✅ (1× and 3×) |
-| Q2 | 1.66 s | 0.19 ms | 0.30 ms | ✅ |
-| Q3 | > 120 s DNF | 0.05 ms | 0.05 ms | ✅ |
-| Q4 | 0.56 s | 0.19 ms | 0.15 ms | ✅ |
+| Q1 | 2.07 s | 0.43 ms | 0.72 ms | Yes (1× and 3×) |
+| Q2 | 1.66 s | 0.19 ms | 0.30 ms | Yes |
+| Q3 | > 120 s DNF | 0.05 ms | 0.05 ms | Yes |
+| Q4 | 0.56 s | 0.19 ms | 0.15 ms | Yes |
 
 **Where the cost went (honest):** the work didn't disappear — it moved to **load + refresh
 time**, paid once on a schedule instead of on every query. Measured at scaled1x:

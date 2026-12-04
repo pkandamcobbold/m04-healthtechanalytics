@@ -48,7 +48,7 @@ while someone is waiting in a meeting.
 | Warm median, production scale | **1.66 s** | **0.19 ms** |
 | At 3× the data | 1.90 s | **0.30 ms** |
 | Rows read | all diagnoses × all procedures per visit | 555 |
-| Budget ≤ 2 s / ≤ 5 s | ✅ met | ✅ about 8,600× inside it |
+| Budget ≤ 2 s / ≤ 5 s | Met | Yes — about 8,600× inside it |
 
 ## How we know it's right
 
