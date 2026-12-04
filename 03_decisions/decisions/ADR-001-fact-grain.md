@@ -1,6 +1,10 @@
 # ADR-001 — What one row of the central table means
 
-**Status:** Locked (2026-12-02), before any tables were created.
+- **Status:** Accepted
+- **Date:** 2026-12-02
+- **Decision owner:** Paapa Andam-Cobbold
+
+Agreed before any tables were created — the grain gate.
 
 ## Context
 

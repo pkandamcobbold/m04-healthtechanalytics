@@ -80,9 +80,9 @@ saved answers, which are disposable and rebuildable.
 | `mart_readmission_by_specialty` | 13 | Q3 readmissions |
 | `mart_revenue_specialty_month` | 312 | Q4 revenue |
 
-**Why this is the scalability argument.** Those row counts **do not grow with the
-hospital** — the same specialties, the same months, the same visit types. Three times
-the data, same 931 rows. So:
+**Why this is the scalability argument.** Those row counts depend on the number of
+specialties, months, visit types and code pairs — **not on the number of visits.**
+Three times the visits in the same two years, the same 931 / 555 / 13 / 312 rows. So:
 
 | | Production scale | 3× |
 |---|---|---|
@@ -91,8 +91,10 @@ the data, same 931 rows. So:
 | Q3 | 0.05 ms | 0.05 ms |
 | Q4 | 0.19 ms | 0.15 ms |
 
-**Query speed is independent of data volume.** At 20% growth a year, the reports stay
-sub-millisecond indefinitely.
+**Query speed is independent of visit volume.** It is bounded, not unlimited: each new
+month of history adds at most 39 rows to Q1 and 13 to Q4, so a year of growth takes Q1
+from 931 to roughly 1,400 rows. At 20% more visits a year, the reports stay
+sub-millisecond for as far ahead as this design needs to look.
 
 ### Refreshing without blocking anyone
 

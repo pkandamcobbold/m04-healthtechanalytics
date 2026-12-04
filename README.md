@@ -4,8 +4,12 @@ A separate PostgreSQL reporting layer so hospital leadership's four questions an
 second, without ever touching the clinical database that runs patient care.
 
 **The result, in one line:** the slowest question could not finish at all against the clinical
-schema (over 120 seconds, abandoned). All four now answer in **under a millisecond**, at both the
-default scale and 3× it — against a committed budget of 2 s and 5 s.
+schema (over 120 seconds, abandoned). All four now answer in **under a millisecond** — warm medians
+of 0.05–0.43 ms at default scale and 0.05–0.72 ms at 3× it — against a committed budget of 2 s and
+5 s.
+
+> All timings are measured on data produced by my own `tools/scale_up.py`, because the bundle did
+> not ship one. See [What the bundle did not ship](#what-the-bundle-did-not-ship).
 
 ---
 
@@ -44,8 +48,10 @@ Median of warm runs at default scale (×4). Full method and the 3× figures are 
 | Q3 — which specialties keep readmitting? | **did not finish (> 120 s)** | 0.05 ms | Yes |
 | Q4 — where does the money come from? | 0.56 s | 0.19 ms | Yes |
 
-The answers stay the same size as the hospital grows, so they stay instant at 3×. Only the nightly
-refresh gets longer: 2.83 s → 5.00 s.
+The saved answers grow with the **calendar**, not with the number of visits: tripling the visits
+inside the same two years left them exactly the same size, which is why they stay instant at 3×.
+Each new month adds a few dozen rows — about 39 for Q1 and 13 for Q4. Only the nightly refresh gets
+longer with volume: 2.83 s → 5.00 s.
 
 ---
 
@@ -109,13 +115,22 @@ the measurement report's caveats.
 
 ## Reproducing every result
 
-Requires **Docker Desktop running** and Python 3. Everything runs from the repo root in PowerShell.
+**Platform.** Written and tested on Windows 11 with PowerShell and Docker Desktop. Docker Desktop
+must be running. Every command is a single `docker compose` or `python` call, so it runs unchanged
+from bash on macOS or Linux, with one exception noted in step 1. Python 3 is needed for
+`tools/scale_up.py` (standard library only) and for the profiling notebook (`requirements.txt`).
+Run everything from the repo root.
 
 ### 1. Start the database and load the clinical extract
 
+Create your local `.env` from the template, then open it and replace `change_me` with a password
+of your choice. `.env` is gitignored, so the password never leaves your machine.
+
 ```powershell
-Set-Content -Path .env -Value "POSTGRES_PASSWORD=healthtech" -Encoding utf8
+Copy-Item .env.example .env
 ```
+
+(On bash: `cp .env.example .env`.)
 
 ```powershell
 docker compose up -d
@@ -144,8 +159,6 @@ docker compose exec db psql -U postgres
 The shipped sample is too small for a slow design to show its slowness, so all timings are reported
 at **default scale (factor 4 ≈ production)** and **3× (factor 12)**, each in its own database.
 
-> **Pause OneDrive sync first** — the scaled CSVs run to hundreds of MB and are gitignored.
-
 ```powershell
 python tools/scale_up.py --factor 4  --out source/scaled1x/data
 ```
@@ -166,7 +179,19 @@ docker compose exec -w /work/source/scaled1x db psql -U postgres -d scaled1x -v 
 docker compose exec -w /work/source/scaled1x db psql -U postgres -d scaled1x -v ON_ERROR_STOP=1 -f /work/source/load.sql
 ```
 
-Repeat the last three with `scaled3x` for the 3× database.
+Then the same three steps for the 3× database:
+
+```powershell
+docker compose exec db createdb -U postgres scaled3x
+```
+
+```powershell
+docker compose exec -w /work/source/scaled3x db psql -U postgres -d scaled3x -v ON_ERROR_STOP=1 -f /work/source/schema.sql
+```
+
+```powershell
+docker compose exec -w /work/source/scaled3x db psql -U postgres -d scaled3x -v ON_ERROR_STOP=1 -f /work/source/load.sql
+```
 
 ### 3. Part 1 — the "before"
 
@@ -192,14 +217,27 @@ docker compose exec -w /work db psql -U postgres -d scaled1x -v ON_ERROR_STOP=1 
 docker compose exec -w /work db psql -U postgres -d scaled1x -f 02_reporting_layer/layer_queries.sql
 ```
 
-Refresh the saved answers on demand (this runs nightly in production, and self-logs to
-`refresh_log` so the Part 5 monitor always has data):
+The saved answers are populated when `load_and_refresh.sql` creates them, so the queries above
+work straight away. After the clinical data changes, refresh them before querying, or they will
+show the previous answer. The refresh self-logs to `refresh_log`, which the Part 5 monitor reads:
 
 ```powershell
 docker compose exec -w /work db psql -U postgres -d scaled1x -c "CALL reporting.refresh_marts();"
 ```
 
+**Scheduling is out of scope for this lab.** The design calls for one nightly run of that command
+at about 02:00, after the day's data arrives. Wiring it to a scheduler belongs to the client's
+infrastructure team, and the brief rules out new products. Any scheduler that can run a command will
+do: Windows Task Scheduler, or cron on Linux, for example
+`0 2 * * * docker compose -f /path/to/docker-compose.yml exec -T db psql -U postgres -d scaled1x -c "CALL reporting.refresh_marts();"`.
+No scheduler is configured in this repo. What happens when a refresh fails is described in
+[`02_reporting_layer/README.md`](02_reporting_layer/README.md#what-happens-when-a-refresh-fails).
+
 ### 5. Part 5 — the improvement
+
+**Prerequisite:** step 4 must have run. Part 5 reads the `refresh_log` table (created by `ddl.sql`)
+and the self-logging `refresh_marts()` procedure (created by `load_and_refresh.sql`). It will fail
+with "relation does not exist" if run first.
 
 The two stateful pieces — the `refresh_log` table and the self-logging `refresh_marts()` procedure
 — are already live after step 4, deliberately part of the base build so a routine rebuild cannot
@@ -222,6 +260,19 @@ docker compose exec -w /work db psql -U postgres -d scaled1x -c "SELECT reportin
 ```powershell
 python tools/make_erd.py; python tools/make_source_erd.py
 ```
+
+---
+
+## Troubleshooting
+
+- **OneDrive (or another sync client) slows or locks files.** The scaled CSVs run to hundreds of
+  MB and are gitignored, so there is no reason to sync them. Pause sync while running
+  `tools/scale_up.py`.
+- **"could not resize shared memory segment".** Docker's default `/dev/shm` is 64 MB, too small for
+  parallel queries at scale. `docker-compose.yml` sets `shm_size: 1gb`; if you changed it, restore it.
+- **Evidence captures look garbled.** Windows PowerShell 5.1 writes `Out-File` and `>` as UTF-16. To
+  capture new evidence as clean UTF-8, redirect *inside* the container instead — see
+  [`evidence/README.md`](evidence/README.md).
 
 ---
 

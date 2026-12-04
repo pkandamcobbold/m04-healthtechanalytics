@@ -1,6 +1,8 @@
 # ADR-005 — What we worked out ahead of time (and why not just speed up the clinical database)
 
-**Status:** Accepted (2026-12-03).
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision owner:** Paapa Andam-Cobbold
 
 ## Context
 

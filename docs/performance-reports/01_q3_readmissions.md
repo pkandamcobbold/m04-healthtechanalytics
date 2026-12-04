@@ -70,15 +70,25 @@ The report then becomes a counting job over a **13-row saved answer**
 | At 3× the data | worse | **0.05 ms** — unchanged |
 | Rows the report reads | 554,752, repeatedly | 13 |
 
-The 3× figure is the important one. The saved answer has one row per specialty, and
-the hospital does not grow new specialties as it grows, so **the report does not get
-slower as the data grows.**
+The 3× figure is the important one. The saved answer has one row per specialty, so its
+size depends on how many specialties there are, not on how many visits. Three times the
+visits, still 13 rows. **The report does not get slower as visit volume grows.** It only
+grows if the hospital adds a specialty — one more row each time.
 
 ## How we know it's right
 
-- The two queries are **mathematically the same**. Admission dates per patient only ever
-  move forward, so "is there *any* later visit within 30 days" and "is the *next* visit
-  within 30 days" give the same answer. The window version can't miss one.
+- **For ordinary visits, the two queries find the same readmissions.** Looking at a
+  patient's *next* visit is enough: it is the earliest one that could count, so if it
+  isn't within 30 days of discharge, no later one is either.
+- **They differ on purpose in two places.** The layer counts a patient saved under two
+  IDs as one person (F-05), so it can find readmissions the as-is query misses. And a
+  visit discharged before it was admitted (F-04) can never count as a readmission.
+- **One case is not yet measured.** If a patient's next visit record starts *inside* the
+  current stay — an overlapping record — the layer sees that visit, finds it is not after
+  discharge, and stops. A genuine return visit a week later would then be missed, where the
+  as-is query would catch it. So the layer can only ever *under*-count here, never invent
+  a readmission. The profiling pass did not measure overlapping visits; the read-only
+  query in the measurement report's caveats gives an upper bound on how many are affected.
 - The layer's answer is checked against the same specialties and counts of discharged
   visits as the as-is query produced on the sample.
 - **An honest caveat, not a defect:** the rate comes out around 22–26% and similar for

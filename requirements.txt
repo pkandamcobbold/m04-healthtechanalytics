@@ -1,11 +1,18 @@
-# Python env for the profiling notebook (Phase 1).
-# One-time setup from the repo root (PowerShell):
-#   python -m venv .venv
-#   .\.venv\Scripts\Activate.ps1
-#   pip install -r requirements.txt
-# Then open 01_diagnosis/profiling/profiling.ipynb in VS Code or Jupyter.
-pandas
-SQLAlchemy
-psycopg2-binary
-jupyterlab
-ipykernel
+# Python packages for the profiling notebook (01_diagnosis/profiling/profiling.ipynb).
+# tools/scale_up.py and the ERD generators use the standard library only.
+#
+# Bounded ranges rather than exact pins: the environment the notebook was run in
+# was not captured with `pip freeze`, so exact versions cannot be stated honestly.
+# These are the major versions the code was written against. After installing,
+# lock an exact, reproducible environment with:
+#     pip freeze > requirements.lock.txt
+#
+# Setup from the repo root (PowerShell):
+#     python -m venv .venv
+#     .\.venv\Scripts\Activate.ps1
+#     pip install -r requirements.txt
+pandas>=2.2,<3
+SQLAlchemy>=2.0,<3
+psycopg2-binary>=2.9,<3
+jupyterlab>=4.2,<5
+ipykernel>=6.29,<8

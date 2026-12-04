@@ -21,6 +21,20 @@ evidence/
 `<question-or-check>_<database>.txt` — database is `sample` (db `postgres`),
 `scaled1x` (×4), or `scaled3x` (×12).
 
+## Encoding: every file here is plain UTF-8
+
+Windows PowerShell 5.1 writes `Out-File` and `>` as **UTF-16**, and `Out-File -Encoding utf8` adds
+a byte-order mark. Both read as garbage outside Windows. Every capture in this folder has been
+converted to plain UTF-8 without a byte-order mark; the conversion changes the bytes, never the text.
+
+To capture **new** evidence cleanly — and to catch error messages, which go to a separate stream
+that `Out-File` silently drops — redirect **inside** the container instead. The repo is mounted at
+`/work`, so the file lands in the repo:
+
+```powershell
+docker compose exec -T db sh -c "psql -U postgres -d scaled1x -f /work/01_diagnosis/baseline_queries.sql > /work/evidence/as_is/example.txt 2>&1"
+```
+
 ## How to capture evidence (PowerShell)
 
 `Tee-Object` shows output on screen *and* writes it to a file. **It overwrites by

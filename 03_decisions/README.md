@@ -12,8 +12,11 @@ would make each decision worth revisiting.
 | [ADR-005](decisions/ADR-005-precomputation.md) | What was worked out ahead of time, and why the clinical database was not simply indexed instead. |
 | [`nosql_memo.md`](nosql_memo.md) | Which workloads, if any, suit a document or key-value store — and why the rest stay relational. |
 
-Each ADR follows the same shape: Context · Decision · Alternatives considered · Consequences ·
-What this survives.
+Each ADR follows the house template: Status / Date / Decision owner, then Context · Decision ·
+Alternatives considered · Consequences · What this survives. ADR-001 adds one section the template
+does not require, **Assumption to confirm**, because the grain rests on an assumption about the
+source data that only the client can verify. It is kept rather than folded away so the open
+question stays visible.
 
 **The two alternatives the client's team argued for are both answered here:** adding indexes to the
 clinical database (ADR-005) and moving to MongoDB (`nosql_memo.md`).

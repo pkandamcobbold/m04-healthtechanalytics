@@ -38,6 +38,24 @@ is faithful.
 | patients | 40,520 | 162,080 | ×4.00 |
 | providers | 318 | 318 | ×1 (lookup) |
 
+## Where each finding shows up in the reports
+
+Each fault, tied to the saved answer and the column it would distort, and what the layer does about
+it. The saved answers are defined in section B of `02_reporting_layer/load_and_refresh.sql`.
+
+| Finding | Report (saved answer) | Column affected | How the layer handles it |
+|---|---|---|---|
+| F-01 specialty mismatch | Q1 `mart_specialty_month`, Q4 `mart_revenue_specialty_month`, Q3 `mart_readmission_by_specialty` | `specialty_name` (which row a visit or bill lands on) | specialty taken from the provider's dated version, not the copied field |
+| F-02 duplicate bills | Q4 `mart_revenue_specialty_month` | `billed_revenue`, `collected_revenue`, `bills` | excluded by `WHERE is_duplicate = false` |
+| F-03 orphan bills | Q4 `mart_revenue_specialty_month` | `billed_revenue` under the Unknown specialty | kept, attached to the unknown visit `-1` |
+| F-04 discharge before admission | Q3 `mart_readmission_by_specialty` | `readmissions` (never counted); `discharged_encounters` (still counted) | length of stay left empty; readmission flag forced false |
+| F-05 split patient identities | Q1 `distinct_patients`; Q3 `readmissions` | `distinct_patients`, `readmissions` | counted by `master_patient_key`, so one person is one patient |
+| F-06 negative charges | Q4 `mart_revenue_specialty_month` | `billed_revenue` | included as recorded (−$297,981.30); flagged for the billing team |
+| F-07 missing patient / provider | Q1, Q3 | `encounters`, `distinct_patients` under Unknown | attached to the unknown member `-1` |
+| F-08 paid more than charged | Q4 `mart_revenue_specialty_month` | `collected_revenue` | included as recorded; flagged with F-06 |
+| F-09 several primary diagnoses | none of the four questions | — | recorded only |
+| F-10 impossible birth dates | none of the four questions | — | recorded only |
+
 ## Findings, worst first
 
 > Counts are from the **sample** (the data as given). "×4" is the same check on scaled1x — proof the
@@ -63,7 +81,8 @@ is faithful.
 - **How I found it:** Check #32, measured in `evidence/profiling/size_32_dup_bills.txt`.
 - **How big:** 420 extra bills worth **$872,820.60**; 1,680 at scaled1x.
 - **Effect:** Q4 revenue is **overstated by $872,820.60 (~0.33%)** if you add bills up naively.
-- **Fix:** Remove the duplicates on load so each bill counts once.
+- **Fix:** Flag each duplicate on load (`is_duplicate`) and exclude it from the revenue totals,
+  so each bill counts once. The rows are kept, not deleted, so the original stays auditable.
 - **Still unsure:** very unlikely, but if two identical bills were genuinely issued in the same
   second, we'd slightly undercount.
 
@@ -91,7 +110,10 @@ is faithful.
 - **How big:** 180 of 138,688 (~0.13%); 720 at scaled1x.
 - **Effect:** Q3 uses the discharge date to start the 30-day clock, so these make a nonsense window.
   Small count, but Q3 is the penalty question.
-- **Fix:** Flag and exclude them from the readmission count, and say how many we excluded.
+- **Fix:** These visits get no length of stay and can never be counted as a readmission. They
+  **do** still count as discharged visits in the readmission rate's denominator, because they have
+  a discharge date. With 720 such visits at scaled1x against roughly 550,000 discharged ones, that
+  lowers the rate by about 0.03 percentage points — immaterial, but stated.
 - **Still unsure:** if the two dates are simply swapped, excluding them loses real visits.
 
 ### F-05: The same patient saved under more than one ID — Severity: Medium
@@ -116,7 +138,10 @@ is faithful.
 - **How I found it:** Check #60, examined in `evidence/profiling/size_60_neg_charges.txt`.
 - **How big:** 141 bills totalling **−$297,981.30**; 564 at scaled1x.
 - **Effect:** Distorts Q4, and causes some of the "paid more than charged" rows (F-08).
-- **Fix:** Hold them for review rather than adding them in blindly.
+- **Fix:** **Kept as recorded.** They are included in `billed_revenue` exactly as the source holds
+  them, so they reduce it by $297,981.30 (0.11% of the $265M total). They are not excluded,
+  because their meaning is unconfirmed — leaving them out would be a guess too, just in the other
+  direction. They are named in the client memo for the billing team to settle.
 - **Still unsure:** if they *are* real adjustments, excluding them under-reports true net revenue —
   only the billing team can say.
 

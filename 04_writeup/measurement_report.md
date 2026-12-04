@@ -77,8 +77,13 @@ Cold runs (after `docker compose restart db`) stay ≈ 1 ms — the marts are ti
 barely matters. All four sit **thousands of times inside** the ≤ 2 s budget.
 
 At **scaled3x** (×12, 1.66M encounters) the query times barely move — Q1 0.72 ms, Q2 0.30 ms,
-Q3 0.05 ms, Q4 0.15 ms — because the marts don't grow with the data (same specialties, months,
-visit types → the same 931 / 555 / 13 / 312 rows). **Query speed is independent of data volume.**
+Q3 0.05 ms, Q4 0.15 ms — because the marts are sized by their categories, not by visit volume.
+Tripling the visits inside the same 24 months left the same specialties, months and visit types, so
+the marts stayed at exactly 931 / 555 / 13 / 312 rows. **Query speed is independent of visit
+volume.** It is not independent of *time*: each new month adds at most 39 rows to the Q1 mart
+(13 specialties × 3 visit types) and 13 to the Q4 mart, so a year of further history takes Q1 from
+931 to roughly 1,400 rows — still far too small to threaten the budget. New specialties or new
+diagnosis/procedure codes would also add rows, in the same small way.
 Only the refresh scales, and sub-linearly: `refresh_marts()` = 2.83 s at 1× → **4.996 s at 3×**
 (~1.8× for 3× the data). This is the core scalability argument: at 20%/year growth, the reports
 stay sub-millisecond; only the scheduled refresh slowly lengthens.
@@ -99,8 +104,9 @@ sub-millisecond, in exchange for a few seconds of refresh that never blocks an a
 
 **Correctness note:** the layer's answers differ *slightly* from the as-is answers by design,
 because the layer fixes the faults: duplicate patients are merged (F-05), duplicate bills excluded
-(F-02), orphan bills surfaced under an "Unknown" specialty instead of dropped (F-03), and specialty
-is derived from the provider rather than the hand-copied field (F-01). These are corrections, not
+(F-02), orphan bills surfaced under an "Unknown" specialty instead of dropped (F-03), specialty
+is derived from the provider rather than the hand-copied field (F-01), and visits discharged before
+they were admitted can no longer count as readmissions (F-04). These are corrections, not
 regressions — each is traceable to a finding.
 
 ## Caveats
@@ -133,5 +139,12 @@ regressions — each is traceable to a finding.
      the patient, not the one that treated them on return. A same-specialty-only definition would
      be lower and would move the ranking between specialties.
   A clinical definition (excluding planned follow-ups and transfers, requiring an inpatient
-  readmission) would be lower and more differentiated. The number is correct *as defined*; the
+  readmission) would be lower and more differentiated.
+- **One equivalence case is unmeasured: overlapping visit records.** The layer finds readmissions
+  by looking at each patient's *next* visit. If that next visit starts inside the current stay, it
+  is not "after discharge", so the layer stops there and would miss a genuine return a few days
+  later. The effect can only lower the rate. An upper bound on the visits exposed to it, read-only:
+  `SELECT count(*) FROM (SELECT discharge_date, LEAD(admission_date) OVER (PARTITION BY patient_id
+  ORDER BY admission_date, encounter_id) AS nxt FROM clinical.encounters) w WHERE discharge_date IS
+  NOT NULL AND nxt <= discharge_date;` The number is correct *as defined*; the
   definition is broad. (The synthetic data also makes the signal close to uniform.)

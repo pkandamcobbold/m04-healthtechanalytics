@@ -1,4 +1,4 @@
-﻿CALL
+CALL
            mart_name           |         last_refresh          | hours_since_refresh | status 
 -------------------------------+-------------------------------+---------------------+--------
  mart_dx_proc_combos           | 2026-12-03 16:09:06.164897+00 |                 0.0 | OK

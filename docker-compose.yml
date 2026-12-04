@@ -15,7 +15,7 @@ services:
     # 1 GB is plenty for this lab's facts and marts.
     shm_size: 1gb
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"   # local lab: reachable from this machine only
     volumes:
       - .:/work
       - pgdata:/var/lib/postgresql/data

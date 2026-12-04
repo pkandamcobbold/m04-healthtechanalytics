@@ -54,8 +54,10 @@ real `month` column, instead of calculating the month from a date on every singl
 | Rows read | 554,752 | 931 |
 | Budget ≤ 2 s / ≤ 5 s | Borderline | Yes — about 4,800× inside it |
 
-The 931 rows do not grow with the hospital — it is one row per specialty, month and
-visit type. Three times the data, same 931 rows.
+The 931 rows are one per specialty, month and visit type, so they grow with the
+**calendar**, not with the number of visits. Three times the visits in the same two
+years: still 931 rows. Each new month adds at most 39 (13 specialties × 3 visit types),
+so a further year of history takes it to roughly 1,400 rows — still trivially small.
 
 ## How we know it's right
 

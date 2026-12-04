@@ -59,9 +59,9 @@ system is never touched.
 | F-01 | Takes the specialty from the provider's dated version, not the copied field |
 | F-02 | Flags each duplicate (`is_duplicate`); saved answers count each bill once |
 | F-03 | Attaches orphan bills to a visible "unknown visit" so the money stays on the report |
-| F-04 | Length of stay validated; impossible dates excluded from the readmission clock |
+| F-04 | No length of stay; can never count as a readmission (still counted as a discharged visit) |
 | F-05 | Merges split identities into one `master_patient_key` |
-| F-06, F-08 | Flagged and reported, **not** silently netted off — the meaning is unconfirmed |
+| F-06, F-08 | Kept **as recorded** in the revenue totals and named for the billing team — excluding them would be a guess too |
 | F-07 | Enforced foreign keys plus visible "unknown" placeholders |
 | F-09, F-10 | Recorded, no change — not worth fixing before the others |
 

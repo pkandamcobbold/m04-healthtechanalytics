@@ -1,6 +1,8 @@
 # ADR-003 — Pairing diagnoses with procedures (Q2)
 
-**Status:** Accepted (2026-12-03).
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision owner:** Paapa Andam-Cobbold
 
 ## Context
 
@@ -19,6 +21,22 @@ procedures. Q2 then reads a small summary of this table instead of re-pairing ev
 
 "Go together" means **on the same visit.** If a visit has 3 diagnoses and 2 procedures, that's 6
 pairs for that visit.
+
+**The counting rule, stated exactly**, because it decides what the Q2 number means:
+
+- The bridge holds **one row per distinct (visit, diagnosis code, procedure code)**. A code entered
+  twice on the same visit does not create a second row.
+- That row's `pair_count` is the number of diagnosis lines × procedure lines behind it. A diagnosis
+  code entered twice on a visit with one procedure gives `pair_count` = 2.
+- The Q2 summary **adds up `pair_count`**. So it counts **line-level co-occurrences**: a code entered
+  twice on one visit counts twice for that visit.
+
+That is a choice, and it has an alternative. Counting **visits** instead — "on how many visits did
+this pair occur?" — means counting bridge rows rather than adding `pair_count`, and a repeated code
+can then never count twice. The two agree wherever no code is repeated within a visit. How much they
+differ is measurable with one read-only query: the number of bridge rows with `pair_count > 1`. If
+that is material, counting visits is the safer headline for Dr. Mensah, because it is the one a
+clinician would assume.
 
 ## Alternatives considered
 

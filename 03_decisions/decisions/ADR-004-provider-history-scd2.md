@@ -1,6 +1,10 @@
 # ADR-004 — Tracking provider department history (and how much of the past we can recover)
 
-**Status:** Accepted (2026-12-03). Contains the recoverability answer the brief asks for.
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision owner:** Paapa Andam-Cobbold
+
+Contains the recoverability answer the brief asks for.
 
 ## Context
 

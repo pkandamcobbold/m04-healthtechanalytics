@@ -1,6 +1,8 @@
 # ADR-002 — Which specialty a visit belongs to
 
-**Status:** Accepted (2026-12-03).
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision owner:** Paapa Andam-Cobbold
 
 ## Context
 

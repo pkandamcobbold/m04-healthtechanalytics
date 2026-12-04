@@ -30,8 +30,10 @@ were already fine: an honest diagnosis says what's healthy, not just what's brok
 
 **Three answers to have ready:**
 
-- *"Did you change the answer to make it fast?"* — No. Record 01 shows the two readmission queries
-  are mathematically identical, because a patient's admission dates only ever move forward.
+- *"Did you change the answer to make it fast?"* — Not the method. For ordinary visits the fast
+  version finds exactly the same readmissions, because a patient's next visit is the earliest one
+  that could count. It differs on purpose where the data was wrong — duplicate patients merged,
+  impossible discharge dates excluded — and record 01 names the one case still to be measured.
 - *"Why not just add indexes?"* — `performance.md`. It's the forbidden action, it adds write cost
   to the system that was endangering bedside care, and it wouldn't fix the readmission query
   anyway: an index trims each pass, it doesn't remove 554,752 of them.
@@ -71,5 +73,6 @@ Four questions, measured at production scale and again at three times it:
 | Q3 readmissions | **did not finish** | 0.05 ms | yes — 0.05 ms |
 | Q4 revenue | 0.56 s | 0.19 ms | yes — 0.15 ms |
 
-The work didn't vanish. It moved to a scheduled refresh that runs in **2.83 s**
+The saved answers grow with the calendar (a few dozen rows a month), not with the number
+of visits. The work didn't vanish. It moved to a scheduled refresh that runs in **2.83 s**
 (5.00 s at 3× the data) and never blocks anyone.

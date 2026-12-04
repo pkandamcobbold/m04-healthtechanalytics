@@ -65,9 +65,13 @@ reads that small table.
 | **Which specialties keep readmitting?** | a 13-row summary | Each visit was flagged "readmitted within 30 days?" once, at load time — so the impossible re-checking never happens at report time. |
 | **Where does the money come from?** | a 312-row summary | Revenue was totalled by specialty and month once. |
 
-**The key point:** these summaries stay the same size no matter how much the hospital grows — same
-specialties, same months. So **the reports stay instant even as the data triples** (we tested that).
-Only the nightly update takes a little longer.
+**The key point:** these summaries grow with the **calendar**, not with the number of visits. More
+patients in the same months changes the numbers inside the summary, not how many rows it has. We
+tested that: three times the visits over the same two years left every summary exactly the same
+size, so **the reports stayed instant even as the data tripled.** What does add rows is time — each
+new month adds about 39 rows to the busyness summary and 13 to the revenue one — and a new specialty
+or a new diagnosis code adds a few more. That is still tiny. Only the nightly update takes a little
+longer as volume grows.
 
 ## Tracking where a provider worked (the compliance ask)
 
