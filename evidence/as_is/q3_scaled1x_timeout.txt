@@ -1,1 +1,5 @@
 SET
+SET
+Timing is on.
+ERROR:  canceling statement due to statement timeout
+Time: 120034.225 ms (02:00.034)
